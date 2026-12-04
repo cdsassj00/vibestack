@@ -301,7 +301,7 @@ strong { color: var(--ink); font-weight: 600; }
 .cdsa-banner .cb-short { display: none; }
 
 .header-inner {
-  max-width: 1120px;
+  max-width: 1280px;
   min-height: var(--header-h);
   margin: 0 auto;
   padding: 0 20px;
@@ -337,11 +337,22 @@ strong { color: var(--ink); font-weight: 600; }
 /* 서비스 선택 — 바이브코딩 스택 / AI 교육과정 (두 페이지 공통) */
 .site-switch {
   display: inline-flex;
-  flex-shrink: 0;
+  position: relative;
+  /* 항목이 많아 남는 폭보다 길면 한 줄을 유지한 채 옆으로 밀어 본다(모든 폭 공통) */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 3px;
   border-radius: 999px;
   background: var(--tint);
 }
+.site-switch::-webkit-scrollbar { display: none; }
+.site-switch a { flex-shrink: 0; }
+/* 가려진 항목이 있는 쪽 끝을 흐리게(shared/site-nav.js가 ss-more-l/r을 붙임) */
+.site-switch.ss-more-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+.site-switch.ss-more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); mask-image: linear-gradient(90deg, transparent, #000 40px); }
+.site-switch.ss-more-l.ss-more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
 
 .site-switch a {
   padding: 5px 14px;
@@ -366,6 +377,8 @@ strong { color: var(--ink); font-weight: 600; }
 
 .header-nav {
   display: flex;
+  flex-shrink: 0;
+  white-space: nowrap;
   gap: 22px;
   font-size: 14px;
   color: var(--mut);
@@ -374,6 +387,7 @@ strong { color: var(--ink); font-weight: 600; }
 .header-nav a:hover { color: var(--ink); }
 
 .header-actions {
+  flex-shrink: 0;
   margin-left: auto;
   display: flex;
   align-items: center;
