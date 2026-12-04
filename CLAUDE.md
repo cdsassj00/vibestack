@@ -1,6 +1,6 @@
 # VibeStack
 
-AI 강사용 지침 사이트. 바이브코딩 스택 추천(`/`), AI 바이브코딩 교육과정 설계 보드(`/vibecoding/`), AI 업무활용 교육과정 설계 보드(`/curriculum/`) 세 페이지가 중심이고(그 밖에 `/browser/`·`/motion/`·`/ref/` 사전 페이지와 `/agent-atlas/` 구조도), 헤더의 서비스 선택 메뉴(`.site-switch`)로 오간다. 빌드 도구 없는 정적 웹앱(Vanilla HTML/CSS/JS, ES 모듈)이고 Firebase는 Hosting만 쓴다(Firestore 규칙은 전부 차단). AI 과정 구성(`/ai`, OpenRouter 중계)과 MCP 서버(`/mcp`)는 Cloudflare Worker 하나(`worker/`)가 맡는다. 응답과 UI 문구는 한국어로 쓴다.
+AI 강사용 지침 사이트. 바이브코딩 스택 추천(`/`), AI 바이브코딩 교육과정 설계 보드(`/vibecoding/`), AI 업무활용 교육과정 설계 보드(`/curriculum/`) 세 페이지가 중심이고(그 밖에 `/browser/`·`/motion/`·`/ref/` 사전 페이지와 `/agent-atlas/` 구조도, 외부 RAG 실험실 두 곳으로 가는 `/rag/` 안내 페이지), 헤더의 서비스 선택 메뉴(`.site-switch`)로 오간다. 빌드 도구 없는 정적 웹앱(Vanilla HTML/CSS/JS, ES 모듈)이고 Firebase는 Hosting만 쓴다(Firestore 규칙은 전부 차단). AI 과정 구성(`/ai`, OpenRouter 중계)과 MCP 서버(`/mcp`)는 Cloudflare Worker 하나(`worker/`)가 맡는다. 응답과 UI 문구는 한국어로 쓴다.
 
 ## 명령
 
