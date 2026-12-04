@@ -22,7 +22,8 @@
     { id: 'motion', path: '/motion/', ko: ['모션·영상 능력 사전', '모션'], en: ['Motion & Video Capabilities', 'Motion'] },
     { id: 'ref', path: '/ref/', ko: ['개발 자료 사전', '개발 자료'], en: ['Dev References', 'Dev Refs'] },
     { id: 'atlas', path: '/agent-atlas/', ko: ['에이전트 동작 구조도', '에이전트 구조'], en: ['Agent Runtime Atlas', 'Agent Atlas'] },
-    { id: 'rag', path: '/rag/', ko: ['RAG·맥락주입', 'RAG'], en: ['RAG & Context Injection', 'RAG'] }
+    { id: 'rag', path: '/rag/', ko: ['RAG·맥락주입', 'RAG'], en: ['RAG & Context Injection', 'RAG'] },
+    { id: 'chalk', path: '/chalk/', ko: ['초크토크 도식', '초크토크'], en: ['Chalk Talk Diagrams', 'Chalk Talk'] }
   ];
 
   var langParam = new URLSearchParams(location.search).get('lang') === 'en';
