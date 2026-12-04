@@ -1,6 +1,6 @@
-"""초크토크 도식 원본 HTML 5편을 /chalk/ 아래로 옮긴다.
+"""초크토크 도식 원본 HTML(현재 9편)을 /chalk/ 아래로 옮긴다.
 사용: python3 scripts/build-chalk.py <원본 폴더>
-원본 폴더에 01_AI.html 02_RAG.html 03_Python.html 04_HTML_CSS_JS.html 05_MCP.html 이 있어야 한다(앞에 붙은 업로드 접두어는 무시).
+원본 폴더에 01_AI.html … 09_Plugin_Marketplace.html(EDITIONS 목록)이 있어야 한다(앞에 붙은 업로드 접두어는 무시).
 - 본문·도식·스크립트는 그대로 둔다(손그림 도식은 색이 뜻을 가지므로 원본 디자인 유지).
 - 손그림 경로 좌표를 소수 첫째 자리로 줄여 파일 크기를 줄인다(보이는 차이 없음).
 - 실습 랩 주소 cdsassj00.github.io/rag-lab 을 사이트에 걸린 rag-lab.pages.dev 로 바꾼다.
@@ -16,6 +16,10 @@ EDITIONS = [  # (원본 이름 끝, 주소, 짧은 이름)
     ('03_Python.html', 'python', '파이썬'),
     ('04_HTML_CSS_JS.html', 'web', 'HTML·CSS·JS'),
     ('05_MCP.html', 'mcp', 'MCP'),
+    ('06_Agent_Harness.html', 'harness', '에이전트 하네스'),
+    ('07_Fine_Tuning.html', 'fine-tuning', '파인튜닝'),
+    ('08_Skill.html', 'skill', '스킬'),
+    ('09_Plugin_Marketplace.html', 'plugin', '플러그인·마켓플레이스'),
 ]
 NUM = re.compile(r'-?\d+\.\d{2,}')
 def short(m):
