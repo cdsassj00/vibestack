@@ -1,0 +1,72 @@
+/* 에이전트 동작 구조도 — VibeStack 색 맞춤. 원본 스타일 뒤에 불러와 색만 덮어쓴다(값은 style.css 토큰과 같다). */
+:root {
+  --v-paper: #000000; --v-surf: #1c1c1e; --v-tint: #2c2c2e; --v-tint2: #3a3a3c; --v-hair: #38383a; --v-hair2: #48484a;
+  --v-ink: #f5f5f7; --v-body: #d1d1d6; --v-mut: #98989d; --v-faint: #6e6e73;
+  --v-accent: #0a84ff; --v-accent-hi: #409cff; --v-fg-blue: #64b5ff; --v-bg-blue: rgba(10, 132, 255, 0.16);
+  --v-code: #000000; --v-shadow: none;
+  --ink: var(--v-ink); --muted: var(--v-mut); --line: var(--v-hair); --paper: var(--v-paper); --accent: var(--v-accent-hi);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --v-paper: #f5f5f7; --v-surf: #ffffff; --v-tint: #f2f2f7; --v-tint2: #e5e5ea; --v-hair: #d2d2d7; --v-hair2: #c7c7cc;
+  --v-ink: #1d1d1f; --v-body: #424245; --v-mut: #6e6e73; --v-faint: #86868b;
+  --v-accent: #0071e3; --v-accent-hi: #0066cc; --v-fg-blue: #0066cc; --v-bg-blue: rgba(10, 132, 255, 0.12);
+  --v-code: #f5f5f7; --v-shadow: 0 1px 3px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.04);
+  color-scheme: light;
+}
+:root, body, button, input, pre, code, svg, text { font-family: "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif; }
+body, body.slide16 { background: var(--v-paper); color: var(--v-body); }
+#slideCanvas { background: var(--v-paper); }
+h1, h2, .panel h2 { color: var(--v-ink); }
+h3, .panel h3, .inspect-drawer h3 { color: var(--v-mut); }
+.eyebrow, .engine-num, #expert-hover .eh-kicker { color: var(--v-accent-hi); }
+.muted, .foot, #scopeNote, #inspect, .legend, .engine-kind, .engine-caption, .engine-card .engine-tech { color: var(--v-mut) !important; }
+a, .engine-card summary, #expert-hover .eh-source, #expert-dialog a { color: var(--v-accent-hi); }
+
+/* 버튼 */
+button { color: var(--v-body); border-radius: 8px; transition: background-color .15s, color .15s, border-color .15s; }
+button:hover { background: var(--v-tint2); color: var(--v-ink); }
+button.on, button.primary { background: var(--v-ink); color: var(--v-paper); }
+.group { background: var(--v-tint); border-radius: 10px; }
+.zoombar button, .timeline button, .expert-links button, .inspect-drawer button, #slideCanvas .inspect-drawer button, #slideCanvas #slideToggle { background: var(--v-surf); border: 1px solid var(--v-hair); color: var(--v-body); }
+.zoombar button:hover, .timeline button:hover, .expert-links button:hover, .inspect-drawer button:hover { border-color: var(--v-accent); color: var(--v-ink); }
+.timeline button.on { background: var(--v-ink); color: var(--v-paper); border-color: transparent; }
+.controls input { accent-color: var(--v-accent); }
+.vs-home { color: var(--v-body) !important; border-radius: 8px !important; }
+.vs-home:hover { background: var(--v-tint2) !important; color: var(--v-ink) !important; }
+.vs-theme { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+
+/* 판·패널 */
+.board, .panel, .inspect-drawer, .refs article { background: var(--v-surf); border-color: var(--v-hair); box-shadow: var(--v-shadow); }
+#slideCanvas .inspect-drawer { box-shadow: 0 8px 32px rgb(0 0 0 / 0.5); }
+.legend { border-top-color: var(--v-hair); }
+pre, .panel pre, .inspect-drawer pre, .engine-card pre { background: var(--v-code); color: var(--v-body); border: 1px solid var(--v-hair); }
+.engine-card { border-top-color: var(--v-hair) !important; }
+.engine-head b, .refs h3 { color: var(--v-ink); }
+.engine-card .case-note { background: var(--v-bg-blue) !important; color: var(--v-body) !important; border-left-color: var(--v-accent) !important; }
+.case-note b { color: var(--v-fg-blue) !important; }
+.kindtag { color: var(--v-mut); border-color: var(--v-hair); }
+
+/* 도식 */
+.zone { fill: var(--v-paper); stroke: var(--v-hair); }
+.zoneTitle { fill: var(--v-mut); }
+.node rect { fill: var(--v-tint); stroke: var(--v-hair2); }
+.node text, .node .label { fill: var(--v-ink); }
+.node .sub, .node .kind { fill: var(--v-mut); }
+.node:hover rect { stroke: var(--v-accent); }
+.node.active rect { fill: var(--v-bg-blue); stroke: var(--v-accent); filter: none; }
+.node.active .label { fill: var(--v-fg-blue); }
+.wire { stroke: var(--v-hair2); }
+.scopeText { stroke: var(--v-surf); }
+.flow { animation: none; filter: none; }
+
+/* 전문가 소개 */
+#expert-hover, #expert-dialog { background: var(--v-surf); color: var(--v-body); border-color: var(--v-hair); box-shadow: 0 16px 48px rgb(0 0 0 / 0.5); }
+#expert-dialog h2, #expert-hover .eh-name { color: var(--v-ink); }
+#expert-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+#expert-hover .eh-role, #expert-hover .eh-note, #expert-hover button { color: var(--v-mut); }
+
+@media print {
+  :root { --v-paper: #fff; --v-surf: #fff; --v-tint: #f2f2f7; --v-hair: #d2d2d7; --v-hair2: #c7c7cc; --v-ink: #000; --v-body: #222; --v-mut: #555; --v-code: #f5f5f7; }
+}
+.vs-theme svg, #slideCanvas .vs-theme svg { display: block; width: 15px !important; height: 15px !important; min-width: 0 !important; max-width: none; }
