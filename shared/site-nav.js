@@ -64,6 +64,28 @@
       frag.appendChild(a);
     });
     nav.replaceChildren(frag);
+    // 메뉴가 옆으로 밀리는 폭이면 현재 항목이 보이도록 메뉴 안에서만 가로로 옮긴다
+    var curA = nav.querySelector('[aria-current="page"]');
+    if (curA && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollLeft = curA.offsetLeft - (nav.clientWidth - curA.offsetWidth) / 2;
+    }
+    // 가려진 항목이 있는 쪽 끝을 흐리게 표시하고, 마우스 휠(세로)로도 옆으로 밀 수 있게 한다
+    function edges() {
+      var more = nav.scrollWidth > nav.clientWidth + 1;
+      nav.classList.toggle('ss-more-l', more && nav.scrollLeft > 2);
+      nav.classList.toggle('ss-more-r', more && nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+    }
+    if (!nav._ssBound) {
+      nav._ssBound = true;
+      nav.addEventListener('scroll', edges, { passive: true });
+      window.addEventListener('resize', edges);
+      nav.addEventListener('wheel', function (e) {
+        if (nav.scrollWidth <= nav.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        nav.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }, { passive: false });
+    }
+    edges();
   }
 
   function run() {
