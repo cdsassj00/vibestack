@@ -1,4 +1,4 @@
-# VibeStack Worker — /mcp (교육과정 데이터 MCP 서버), /ai (보드 AI 과정 구성의 OpenRouter 중계)
+# VibeStack Worker — /mcp (교육과정 데이터 MCP 서버), /ai (보드 AI 과정 구성의 OpenRouter 중계), /agent (브라우저 에이전트 실습의 OpenRouter 중계)
 # 배포: GitHub Actions의 worker-deploy 워크플로(main 머지 시 자동) 또는 이 폴더에서 npx wrangler deploy
 # 비밀값(대시보드 Settings → Variables and Secrets 또는 npx wrangler secret put 이름):
 #   OPENROUTER_API_KEY  /ai 가 OpenRouter를 부를 때 쓰는 키 (없으면 /ai 는 503)
@@ -17,3 +17,9 @@ OPENROUTER_MODEL = "google/gemini-3.5-flash"
 name = "AI_LIMITER"
 namespace_id = "1001"
 simple = { limit = 20, period = 60 }
+
+# /agent IP당 호출 수 제한: 60초에 15번 (모델 목록은 worker/src/agent.js 의 AGENT_MODELS)
+[[ratelimits]]
+name = "AGENT_LIMITER"
+namespace_id = "1002"
+simple = { limit = 15, period = 60 }
