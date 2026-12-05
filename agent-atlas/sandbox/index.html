@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>샌드박스·도커·컨테이너 - 에이전트는 어떻게 일을 하는가 2 - VibeStack</title>
+  <meta name="description" content="AI 에이전트가 만든 코드를 안전하게 돌리는 샌드박스. 이미지·컨테이너·볼륨, 격리 수준, 직접 꾸리는 방법, E2B 같은 샌드박스 서비스 정리">
+  <meta name="theme-color" content="#000000">
+  <script>try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ko')localStorage.setItem('app_lang',q);if(localStorage.getItem('app_lang')==='en')document.documentElement.lang='en'}catch(e){}</script>
+  <script>try{var t=localStorage.getItem('app_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/style.css?v=4.4.0">
+  <link rel="stylesheet" href="/ref/ref.css?v=1">
+  <link rel="stylesheet" href="/agent-atlas/sandbox/sandbox.css?v=1">
+</head>
+<body class="page-ref page-sb">
+  <header class="app-header">
+    <a class="cdsa-banner" href="https://cdsa.kr" target="_blank" rel="noopener">
+      <span class="cb-tag">CDSA</span>
+      <span class="cb-full">한국데이터사이언티스트협회 홈페이지</span><span class="cb-short">한국데이터사이언티스트협회</span>
+      <span class="cb-url">cdsa.kr</span>
+      <span class="cb-go"><span>바로가기</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+    </a>
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="VibeStack 처음으로">
+        <span class="brand-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+        <span class="brand-title">VibeStack</span>
+      </a>
+
+      <nav class="site-switch" aria-label="서비스 선택" data-site-nav="atlas"></nav>
+      <script src="/shared/site-nav.js?v=2" defer></script>
+
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="btn btn-icon btn-secondary" title="테마 변경" aria-label="테마 변경"></button>
+      </div>
+    </div>
+  </header>
+
+      <main id="top">
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-content">
+        <p class="overline-label"><a href="/agent-atlas/">에이전트는 어떻게 일을 하는가</a> · 2편</p>
+        <h1 class="hero-title">샌드박스<br><span class="hero-title-accent">도커 · 컨테이너 · 이미지 · 볼륨</span></h1>
+        <p class="hero-sub">1편에서 에이전트는 모델이 고른 명령을 셸 도구로 실행했습니다. 그 명령이 어디서 돌아가는지가 이번 편의 주제입니다. 에이전트가 만든 코드를 내 컴퓨터와 떼어 놓고 실행하는 샌드박스를 용어부터 직접 꾸리는 방법, 서비스 플랫폼까지 정리합니다.</p>
+      </div>
+    </section>
+
+    <div class="container sb-layout">
+      <nav class="sb-toc" aria-label="이 페이지 목차">
+        <a href="#why">1. 왜 샌드박스인가</a>
+        <a href="#terms">2. 이미지·컨테이너·볼륨</a>
+        <a href="#levels">3. 격리 수준 네 가지</a>
+        <a href="#flow">4. 에이전트와 샌드박스의 흐름</a>
+        <a href="#diy">5. 도커로 직접 꾸리기</a>
+        <a href="#services">6. 샌드박스 서비스 정리</a>
+        <a href="#choose">7. 고르는 기준</a>
+      </nav>
+      <article class="sb-body">
+
+<section id="why">
+<h2>1. 왜 샌드박스인가</h2>
+<p>코딩 에이전트는 모델이 쓴 코드를 실제로 실행합니다. 실행 위치가 내 컴퓨터라면 그 코드는 내 계정 권한으로 파일을 지우고, 저장된 키를 읽고, 인터넷으로 자료를 보낼 수 있습니다. 모델이 실수하거나, 읽은 문서 속에 숨은 지시에 속으면 그 결과가 그대로 내 컴퓨터에 남습니다.</p>
+<p><b>샌드박스</b>는 코드를 내 컴퓨터와 떨어진 별도 공간에서 실행하게 하는 장치입니다. 그 공간 안에서는 마음껏 설치하고 지워도 되고, 끝나면 공간째 버립니다. 바깥으로 나가는 길(파일·네트워크)은 필요한 만큼만 엽니다.</p>
+<div class="sb-cmp">
+  <div class="sb-cmp-col"><h3>샌드박스 없이</h3><ul><li>명령이 내 컴퓨터 운영체제에서 바로 실행</li><li>내 문서·키·다른 프로젝트에 접근 가능</li><li>잘못 설치한 패키지가 컴퓨터에 남음</li><li>안전장치는 "실행 전에 물어보기" 승인뿐</li></ul></div>
+  <div class="sb-cmp-col on"><h3>샌드박스 안에서</h3><ul><li>명령이 격리된 공간에서 실행</li><li>넣어 준 작업 폴더만 보임</li><li>끝나면 공간째 삭제, 컴퓨터는 그대로</li><li>승인 없이도 맡길 수 있는 범위가 넓어짐</li></ul></div>
+</div>
+</section>
+
+<section id="terms">
+<h2>2. 이미지 · 컨테이너 · 볼륨</h2>
+<p>샌드박스를 만드는 가장 흔한 도구가 <b>도커(Docker)</b>입니다. 도커에서는 세 낱말만 구분하면 됩니다.</p>
+<figure class="sb-fig">
+<svg viewBox="0 0 760 300" role="img" aria-label="이미지 하나에서 컨테이너 여러 개를 띄우고, 볼륨은 컨테이너 바깥에 남는 저장 공간으로 연결된다">
+  <rect class="f-box" x="20" y="40" width="190" height="200" rx="14"/>
+  <text class="f-t" x="115" y="72" text-anchor="middle">이미지</text>
+  <text class="f-s" x="115" y="94" text-anchor="middle">읽기 전용 설계도</text>
+  <rect class="f-layer" x="45" y="112" width="140" height="26" rx="6"/><text class="f-s" x="115" y="130" text-anchor="middle">운영체제 (Ubuntu 등)</text>
+  <rect class="f-layer" x="45" y="144" width="140" height="26" rx="6"/><text class="f-s" x="115" y="162" text-anchor="middle">Python · 라이브러리</text>
+  <rect class="f-layer" x="45" y="176" width="140" height="26" rx="6"/><text class="f-s" x="115" y="194" text-anchor="middle">설정 · 시작 명령</text>
+  <text class="f-s" x="115" y="226" text-anchor="middle">Dockerfile로 만든다</text>
+  <rect class="f-run" x="300" y="20" width="200" height="70" rx="12"/><text class="f-t" x="400" y="50" text-anchor="middle">컨테이너 A</text><text class="f-s" x="400" y="72" text-anchor="middle">실행 중인 사본 · 작업 1</text>
+  <rect class="f-run" x="300" y="115" width="200" height="70" rx="12"/><text class="f-t" x="400" y="145" text-anchor="middle">컨테이너 B</text><text class="f-s" x="400" y="167" text-anchor="middle">실행 중인 사본 · 작업 2</text>
+  <rect class="f-run" x="300" y="210" width="200" height="70" rx="12"/><text class="f-t" x="400" y="240" text-anchor="middle">컨테이너 C</text><text class="f-s" x="400" y="262" text-anchor="middle">끝나면 지운다</text>
+  <path class="f-ar" d="M210 140 C250 140 260 55 296 55"/><path class="f-ar" d="M210 140 L296 150"/><path class="f-ar" d="M210 140 C250 140 260 245 296 245"/>
+  <text class="f-lab" x="252" y="122" text-anchor="middle">docker run</text>
+  <rect class="f-vol" x="580" y="90" width="160" height="120" rx="14"/>
+  <text class="f-t" x="660" y="130" text-anchor="middle">볼륨</text>
+  <text class="f-s" x="660" y="152" text-anchor="middle">컨테이너 바깥 저장소</text>
+  <text class="f-s" x="660" y="172" text-anchor="middle">지워도 남는 작업 폴더</text>
+  <path class="f-ar2" d="M500 55 C545 55 545 130 576 135"/><path class="f-ar2" d="M500 150 L576 150"/>
+  <text class="f-lab" x="540" y="104" text-anchor="middle">-v 연결</text>
+</svg>
+<figcaption>이미지 하나로 컨테이너를 여러 개 띄웁니다. 컨테이너 안에서 바꾼 것은 컨테이너를 지우면 사라지고, 볼륨에 쓴 것만 남습니다.</figcaption>
+</figure>
+<div class="sb-terms">
+  <div><b>이미지 (image)</b><p>실행에 필요한 운영체제·언어·라이브러리·설정을 한데 굳힌 읽기 전용 묶음입니다. <code>Dockerfile</code>이라는 글 파일에 만드는 순서를 적고 <code>docker build</code>로 만듭니다. 한 번 만들면 어느 컴퓨터에서나 같은 환경이 나옵니다.</p></div>
+  <div><b>컨테이너 (container)</b><p>이미지를 바탕으로 실행 중인 사본입니다. 안에서 파일을 만들고 패키지를 설치해도 이미지는 바뀌지 않습니다. 작업마다 새 컨테이너를 띄우고 끝나면 지우면 매번 깨끗한 환경에서 시작합니다.</p></div>
+  <div><b>볼륨 (volume)</b><p>컨테이너 바깥에 있는 저장 공간을 안쪽 폴더에 연결한 것입니다. 작업 결과처럼 남겨야 하는 파일은 볼륨에 씁니다. 반대로 볼륨으로 연결하지 않은 내 폴더는 컨테이너 안에서 보이지 않습니다.</p></div>
+  <div><b>레지스트리 (registry)</b><p>이미지를 올려 두고 내려받는 저장소입니다. Docker Hub가 대표적이고, 기관 안에 사설 레지스트리를 둘 수 있습니다. 폐쇄망은 이미지를 파일로 저장(<code>docker save</code>)해 반입합니다.</p></div>
+</div>
+</section>
+
+<section id="levels">
+<h2>3. 격리 수준 네 가지</h2>
+<p>"떼어 놓는다"에도 정도가 있습니다. 핵심은 실행되는 코드와 내 컴퓨터 사이에 운영체제의 심장인 <b>커널</b>을 몇 겹 두느냐입니다.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>방식</th><th>무엇을 나누나</th><th>대표 도구</th><th>특징</th></tr></thead>
+<tbody>
+<tr><td><b>그냥 실행</b></td><td>나누지 않음</td><td>터미널, 에이전트 기본 셸</td><td>가장 빠르고 편하지만 실수가 그대로 내 컴퓨터에 남습니다. 승인 절차와 허용 목록에만 기댑니다.</td></tr>
+<tr><td><b>컨테이너</b></td><td>파일·프로세스·네트워크 공간. 커널은 내 컴퓨터와 같이 씀</td><td>Docker, Podman</td><td>가볍고 빨리 뜹니다. 내가 쓴 코드나 믿을 만한 코드를 돌리기에 충분합니다. 커널을 함께 쓰므로 커널 취약점이 있으면 바깥으로 넘어갈 여지가 있습니다.</td></tr>
+<tr><td><b>사용자 공간 커널</b></td><td>커널 기능을 별도 프로그램이 대신 처리</td><td>gVisor</td><td>코드가 내는 시스템 호출을 gVisor가 먼저 받아 처리합니다. 컨테이너보다 한 겹 더 막고, 가상 머신보다 가볍습니다.</td></tr>
+<tr><td><b>마이크로VM</b></td><td>커널까지 따로 둔 작은 가상 머신</td><td>Firecracker, Kata Containers</td><td>샌드박스마다 자기 커널로 부팅합니다. 모르는 코드나 모델이 만든 코드를 여러 사람이 돌리는 서비스에서 주로 씁니다.</td></tr>
+</tbody></table></div>
+<p class="sb-note">어느 방식도 바깥으로 나가는 네트워크를 저절로 막지는 않습니다. 어디로 보낼 수 있는지(허용 주소 목록)는 따로 정해야 합니다.</p>
+</section>
+
+<section id="flow">
+<h2>4. 에이전트와 샌드박스의 흐름</h2>
+<p>1편의 그림에서 "명령 실행 공간" 상자를 샌드박스로 바꾸면 이렇게 됩니다. 에이전트의 판단(모델·반복 관리)은 그대로이고, 실행만 격리된 곳으로 옮겨 갑니다.</p>
+<figure class="sb-fig">
+<svg viewBox="0 0 760 330" role="img" aria-label="에이전트가 도구 호출을 받아 샌드박스 API로 명령을 보내고, 샌드박스 안 컨테이너에서 실행한 결과를 돌려받는다">
+  <rect class="f-box" x="20" y="30" width="200" height="270" rx="14"/>
+  <text class="f-t" x="120" y="60" text-anchor="middle">에이전트 하네스</text>
+  <rect class="f-layer" x="40" y="80" width="160" height="40" rx="8"/><text class="f-s" x="120" y="105" text-anchor="middle">모델 · 반복 관리</text>
+  <rect class="f-layer" x="40" y="135" width="160" height="40" rx="8"/><text class="f-s" x="120" y="160" text-anchor="middle">도구: run_code / shell</text>
+  <rect class="f-layer" x="40" y="190" width="160" height="40" rx="8"/><text class="f-s" x="120" y="215" text-anchor="middle">권한 · 허용 목록</text>
+  <text class="f-s" x="120" y="272" text-anchor="middle">내 컴퓨터 또는 서버</text>
+  <rect class="f-run" x="330" y="30" width="410" height="270" rx="14"/>
+  <text class="f-t" x="535" y="60" text-anchor="middle">샌드박스 (격리된 실행 공간)</text>
+  <rect class="f-layer" x="355" y="85" width="170" height="60" rx="8"/><text class="f-s" x="440" y="110" text-anchor="middle">셸 · Python 실행</text><text class="f-s" x="440" y="130" text-anchor="middle">패키지 설치 자유</text>
+  <rect class="f-layer" x="545" y="85" width="170" height="60" rx="8"/><text class="f-s" x="630" y="110" text-anchor="middle">/workspace</text><text class="f-s" x="630" y="130" text-anchor="middle">넣어 준 파일만</text>
+  <rect class="f-layer" x="355" y="165" width="360" height="44" rx="8"/><text class="f-s" x="535" y="192" text-anchor="middle">네트워크: 허용한 주소만 · CPU·메모리·시간 한도</text>
+  <text class="f-s" x="535" y="250" text-anchor="middle">작업이 끝나면 통째로 삭제 (또는 일시 정지 후 이어서)</text>
+  <path class="f-ar" d="M200 150 L326 120"/><text class="f-lab" x="262" y="118" text-anchor="middle">① 명령·파일</text>
+  <path class="f-ar2" d="M326 200 L200 175"/><text class="f-lab" x="262" y="208" text-anchor="middle">② 출력·결과 파일</text>
+</svg>
+<figcaption>하네스는 모델이 요청한 명령을 샌드박스 API로 보내고, 출력과 결과 파일만 받아 다음 모델 입력에 넣습니다.</figcaption>
+</figure>
+<ol class="sb-steps">
+<li><b>준비</b> 이미지(또는 서비스의 템플릿)로 샌드박스를 띄우고, 작업할 파일을 올리거나 볼륨으로 연결합니다.</li>
+<li><b>실행</b> 모델이 도구를 부르면 하네스가 명령을 샌드박스로 보냅니다. 설치·실행·오류는 모두 그 안에서 일어납니다.</li>
+<li><b>회수</b> 표준 출력, 오류, 생성 파일을 받아 모델에게 돌려줍니다. 엑셀·한글 같은 결과물은 내려받거나 볼륨에서 꺼냅니다.</li>
+<li><b>정리</b> 일이 끝나면 샌드박스를 지웁니다. 다음 작업은 다시 깨끗한 상태에서 시작합니다.</li>
+</ol>
+</section>
+
+<section id="diy">
+<h2>5. 도커로 직접 꾸리기</h2>
+<p>내부 서버나 내 컴퓨터에 도커만 있으면 간단한 샌드박스를 만들 수 있습니다. 폐쇄망에서도 이미지만 반입하면 동작합니다.</p>
+<h3>이미지 만들기 (Dockerfile)</h3>
+<div class="ref-code"><pre>FROM python:3.12-slim
+RUN pip install --no-cache-dir pandas openpyxl pymupdf
+RUN useradd -m runner          # 관리자 권한 없는 사용자
+USER runner
+WORKDIR /workspace</pre><button type="button" class="ref-copy" data-copy="FROM python:3.12-slim&#10;RUN pip install --no-cache-dir pandas openpyxl pymupdf&#10;RUN useradd -m runner&#10;USER runner&#10;WORKDIR /workspace">복사</button></div>
+<h3>격리해서 실행하기</h3>
+<div class="ref-code"><pre>docker build -t agent-box .
+docker run --rm \
+  --network none \
+  --read-only --tmpfs /tmp \
+  --cpus 1 --memory 1g --pids-limit 128 \
+  -v "$PWD/work:/workspace" \
+  agent-box python make_excel.py</pre><button type="button" class="ref-copy" data-copy="docker build -t agent-box .&#10;docker run --rm --network none --read-only --tmpfs /tmp --cpus 1 --memory 1g --pids-limit 128 -v &quot;$PWD/work:/workspace&quot; agent-box python make_excel.py">복사</button></div>
+<div class="table-scroll"><table>
+<thead><tr><th>옵션</th><th>하는 일</th></tr></thead>
+<tbody>
+<tr><td><code>--rm</code></td><td>실행이 끝나면 컨테이너를 지웁니다.</td></tr>
+<tr><td><code>--network none</code></td><td>인터넷과 내부망 접속을 모두 끊습니다. 필요한 경우만 프록시를 거쳐 허용 주소로 엽니다.</td></tr>
+<tr><td><code>--read-only --tmpfs /tmp</code></td><td>컨테이너 파일 시스템을 읽기 전용으로 두고, 임시 폴더만 쓰게 합니다.</td></tr>
+<tr><td><code>--cpus --memory --pids-limit</code></td><td>무한 반복이나 과도한 프로세스 생성으로 서버가 멈추지 않게 자원을 제한합니다.</td></tr>
+<tr><td><code>-v 내폴더:/workspace</code></td><td>이 폴더 하나만 안쪽에 보여 줍니다. 원본은 별도 폴더에 두고 복사본을 넣으면 더 안전합니다.</td></tr>
+<tr><td><code>USER runner</code></td><td>관리자(root)가 아닌 사용자로 실행합니다.</td></tr>
+</tbody></table></div>
+<p class="sb-note">격리를 한 겹 더 두려면 gVisor를 설치하고 <code>docker run --runtime=runsc</code>로 실행합니다. 에이전트 하네스의 셸 도구가 위 명령으로 실행하도록 감싸면 1편의 "명령 실행" 단계가 샌드박스로 옮겨 갑니다.</p>
+</section>
+
+<section id="services">
+<h2>6. 샌드박스 서비스 정리</h2>
+<p>샌드박스를 직접 운영하지 않고 API로 빌려 쓰는 서비스들입니다. 대부분 파이썬·자바스크립트 SDK로 "샌드박스 만들기 → 명령 실행 → 파일 주고받기 → 삭제"를 몇 줄로 처리합니다. 외부 클라우드에서 돌기 때문에 기관 자료를 보낼 때는 반출 규정을 먼저 확인합니다.</p>
+<div class="sb-svc">
+  <article><h3>E2B</h3><p class="sb-tag">AI 코드 실행 전용 · Firecracker 마이크로VM</p><p>샌드박스마다 마이크로VM을 띄웁니다. 코드 인터프리터형 에이전트와 데이터 분석에 많이 쓰이고, 오픈소스로 직접 운영할 수도 있습니다.</p><a href="https://e2b.dev/" target="_blank" rel="noopener">e2b.dev<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></article>
+  <article><h3>Daytona</h3><p class="sb-tag">오래 유지하는 작업 공간</p><p>상태를 유지하는 개발 작업 공간에 맞춰져 있습니다. 에이전트가 같은 공간에서 여러 번 이어서 일하는 경우에 씁니다.</p><a href="https://www.daytona.io/" target="_blank" rel="noopener">daytona.io<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></article>
+  <article><h3>Modal Sandboxes</h3><p class="sb-tag">파이썬 클라우드 · gVisor</p><p>Modal의 서버리스 실행 환경 위에서 샌드박스를 띄웁니다. GPU 작업이나 배치 처리를 이미 Modal에서 돌리는 팀에 맞습니다.</p><a href="https://modal.com/docs/guide/sandbox" target="_blank" rel="noopener">modal.com<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></article>
+  <article><h3>Vercel Sandbox</h3><p class="sb-tag">Vercel 배포와 함께 · Firecracker 마이크로VM</p><p>Vercel에 올린 웹앱에서 사용자나 에이전트의 코드를 격리 실행합니다. 실제 CPU를 쓴 시간 기준으로 요금을 매깁니다.</p><a href="https://vercel.com/docs/vercel-sandbox" target="_blank" rel="noopener">vercel.com<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></article>
+  <article><h3>Cloudflare Sandbox SDK</h3><p class="sb-tag">Workers에서 호출 · TypeScript</p><p>Cloudflare Workers 코드에서 컨테이너 샌드박스를 만들어 명령과 파일을 다룹니다. 이 사이트의 MCP 서버처럼 Workers를 쓰는 경우 연결이 쉽습니다.</p><a href="https://developers.cloudflare.com/sandbox/" target="_blank" rel="noopener">developers.cloudflare.com<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></article>
+  <article><h3>Fly.io Machines · Sprites</h3><p class="sb-tag">Firecracker 마이크로VM</p><p>빠르게 켜고 끄는 마이크로VM입니다. 상태를 저장해 두었다가 다시 켜는 방식을 지원합니다.</p><a href="https://fly.io/" target="_blank" rel="noopener">fly.io<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></article>
+  <article><h3>Docker Sandboxes</h3><p class="sb-tag">내 컴퓨터에서 코딩 에이전트 격리</p><p>Docker가 만든 기능으로, 클로드코드 같은 코딩 에이전트를 내 컴퓨터 안의 격리 공간에서 돌립니다. 외부 서비스로 자료를 보내지 않아도 됩니다.</p><a href="https://docs.docker.com/ai/sandboxes/" target="_blank" rel="noopener">docs.docker.com<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></article>
+  <article><h3>그 밖의 서비스</h3><p class="sb-tag">비교할 때 함께 보는 곳</p><p>Runloop, Northflank, Blaxel, CodeSandbox SDK 등이 있습니다. 서비스가 빠르게 생기고 바뀌므로 아래 목록에서 최신 상태를 확인합니다.</p><a href="https://github.com/tizkovatereza/awesome-ai-sandboxes" target="_blank" rel="noopener">awesome-ai-sandboxes<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></article>
+</div>
+<p class="sb-note">2026년 12월 기준 정리입니다. 요금·무료 사용량·시작 속도는 자주 바뀌고 비교 글마다 숫자가 달라 적지 않았습니다. 각 서비스의 공식 문서에서 확인합니다.</p>
+</section>
+
+<section id="choose">
+<h2>7. 고르는 기준</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>상황</th><th>먼저 볼 선택지</th></tr></thead>
+<tbody>
+<tr><td>내 컴퓨터에서 코딩 에이전트를 안전하게 쓰고 싶다</td><td>Docker Sandboxes, 또는 작업 폴더만 연결한 도커 컨테이너</td></tr>
+<tr><td>폐쇄망·내부 서버에서 돌려야 한다</td><td>도커(+gVisor)를 내부 서버에 직접 구성. 이미지는 반입, 네트워크는 끊음</td></tr>
+<tr><td>내 웹서비스 사용자들이 코드를 실행한다</td><td>마이크로VM 기반 서비스(E2B, Vercel Sandbox 등) 또는 Firecracker 직접 운영</td></tr>
+<tr><td>에이전트가 며칠씩 같은 공간에서 일한다</td><td>상태를 유지하는 작업 공간(Daytona, Fly.io 등)</td></tr>
+<tr><td>GPU가 필요하다</td><td>GPU를 제공하는 플랫폼(Modal 등)인지 확인</td></tr>
+</tbody></table></div>
+<ul class="sb-check">
+<li><b>격리 방식</b> 컨테이너인지, gVisor인지, 마이크로VM인지</li>
+<li><b>네트워크 정책</b> 바깥 접속을 막거나 주소 단위로 허용할 수 있는지</li>
+<li><b>상태 유지</b> 매번 새로 만드는지, 일시 정지 후 이어 쓸 수 있는지</li>
+<li><b>자료 위치</b> 샌드박스가 어느 나라·어느 클라우드에서 도는지, 기관 반출 규정에 맞는지</li>
+<li><b>연결 방식</b> 쓰는 언어의 SDK, MCP 서버, 내 하네스의 셸 도구와 붙이기 쉬운지</li>
+</ul>
+<p class="sb-back"><a href="/agent-atlas/">← 1편 에이전트는 어떻게 일을 하는가</a></p>
+</section>
+
+      </article>
+    </div>
+  </main>
+
+  <script type="module">
+    import { mountTheme } from '/ref/ref.js?v=1';
+    mountTheme();
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-copy]');
+      if (!b) return;
+      navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = '복사됨'; setTimeout(() => { b.textContent = '복사'; }, 1200); });
+    });
+  </script>
+</body>
+</html>
