@@ -349,6 +349,13 @@ strong { color: var(--ink); font-weight: 600; }
 }
 .site-switch::-webkit-scrollbar { display: none; }
 .site-switch a { flex-shrink: 0; }
+/* 메뉴와 양옆 화살표를 묶는 틀(shared/site-nav.js가 만든다). 헤더 안에서 남는 폭만 차지한다 */
+.ss-wrap { display: flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 0; }
+.ss-wrap .site-switch { flex: 0 1 auto; }
+.ss-arrow { display: none; flex: none; width: 28px; height: 28px; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--hair); border-radius: 999px; background: var(--surf); color: var(--body); cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+.ss-wrap.ss-over .ss-arrow { display: inline-flex; }
+.ss-arrow:hover:not(:disabled) { color: var(--ink); border-color: var(--accent); }
+.ss-arrow:disabled { opacity: 0.35; cursor: default; }
 /* 가려진 항목이 있는 쪽 끝을 흐리게(shared/site-nav.js가 ss-more-l/r을 붙임) */
 .site-switch.ss-more-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
 .site-switch.ss-more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); mask-image: linear-gradient(90deg, transparent, #000 40px); }
@@ -1693,6 +1700,9 @@ strong { color: var(--ink); font-weight: 600; }
   .brand-title { display: none; }
   /* 메뉴는 남는 폭을 채우고, 화면보다 길면 한 줄을 유지한 채 옆으로 밀어 본다 */
   .site-switch { order: 1; flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .ss-wrap { order: 1; flex: 1 1 0; min-width: 0; gap: 2px; }
+  .ss-wrap .site-switch { order: 0; flex: 1 1 0; }
+  .ss-arrow { width: 24px; height: 24px; }
   .site-switch::-webkit-scrollbar { display: none; }
   .site-switch a { flex-shrink: 0; }
   /* 메인 페이지: 첫 줄 [아이콘 · 메뉴 · 테마] 다음에 줄을 끊어 둘째 줄에 섹션 버튼 */

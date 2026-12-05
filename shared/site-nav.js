@@ -64,16 +64,45 @@
       frag.appendChild(a);
     });
     nav.replaceChildren(frag);
-    // 메뉴가 옆으로 밀리는 폭이면 현재 항목이 보이도록 메뉴 안에서만 가로로 옮긴다
-    var curA = nav.querySelector('[aria-current="page"]');
-    if (curA && nav.scrollWidth > nav.clientWidth) {
-      nav.scrollLeft = curA.offsetLeft - (nav.clientWidth - curA.offsetWidth) / 2;
-    }
     // 가려진 항목이 있는 쪽 끝을 흐리게 표시하고, 마우스 휠(세로)로도 옆으로 밀 수 있게 한다
+    // 화살표 버튼: 메뉴를 감싸는 .ss-wrap 안 양옆에 둔다(plain 변형인 다른 사이트는 제외)
+    var wrap = null, prevB = null, nextB = null;
+    if (!plain) {
+      wrap = nav.parentNode && nav.parentNode.classList && nav.parentNode.classList.contains('ss-wrap') ? nav.parentNode : null;
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.className = 'ss-wrap';
+        nav.parentNode.insertBefore(wrap, nav);
+        var mk = function (dir) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'ss-arrow ss-arrow-' + dir;
+          b.setAttribute('aria-label', dir === 'l' ? (en ? 'Previous menu items' : '앞 메뉴 보기') : (en ? 'More menu items' : '뒤 메뉴 보기'));
+          b.innerHTML = dir === 'l'
+            ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>'
+            : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+          b.addEventListener('click', function () {
+            nav.scrollLeft += (dir === 'l' ? -1 : 1) * Math.max(120, nav.clientWidth * 0.7);
+          });
+          return b;
+        };
+        wrap.appendChild(mk('l'));
+        wrap.appendChild(nav);
+        wrap.appendChild(mk('r'));
+      }
+      prevB = wrap.querySelector('.ss-arrow-l');
+      nextB = wrap.querySelector('.ss-arrow-r');
+    }
     function edges() {
       var more = nav.scrollWidth > nav.clientWidth + 1;
-      nav.classList.toggle('ss-more-l', more && nav.scrollLeft > 2);
-      nav.classList.toggle('ss-more-r', more && nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+      var l = more && nav.scrollLeft > 2, r = more && nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2;
+      nav.classList.toggle('ss-more-l', l);
+      nav.classList.toggle('ss-more-r', r);
+      if (wrap) {
+        wrap.classList.toggle('ss-over', more);
+        prevB.disabled = !l;
+        nextB.disabled = !r;
+      }
     }
     if (!nav._ssBound) {
       nav._ssBound = true;
@@ -84,6 +113,11 @@
         nav.scrollLeft += e.deltaY;
         e.preventDefault();
       }, { passive: false });
+    }
+    // 메뉴가 옆으로 밀리는 폭이면 현재 항목이 보이도록 메뉴 안에서만 가로로 옮긴다
+    var curA = nav.querySelector('[aria-current="page"]');
+    if (curA && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollLeft = curA.offsetLeft - (nav.clientWidth - curA.offsetWidth) / 2;
     }
     edges();
   }
