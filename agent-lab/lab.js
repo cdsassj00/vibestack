@@ -8,6 +8,8 @@
  */
 import { mountTheme } from '/ref/ref.js?v=1';
 import { SAMPLE_FILES, EXAMPLE_TASKS } from './workspace.js?v=1';
+import { marked } from 'https://cdn.jsdelivr.net/npm/marked@15.0.12/+esm';
+import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.2.6/+esm';
 
 mountTheme();
 const ENDPOINT = 'https://vibestack.sjshin.workers.dev/agent';
@@ -92,7 +94,12 @@ const estTokens = (s) => Math.ceil(s.length / 2);
 function say(role, text) {
   const b = el('div', 'msg msg-' + role);
   b.append(el('div', 'msg-who', role === 'user' ? '나' : role === 'agent' ? '에이전트' : '알림'));
-  b.append(el('div', 'msg-text', text));
+  if (role === 'agent') {
+    // 모델 답변의 마크다운(표·목록)을 그리되, DOMPurify로 위험한 태그·속성은 걸러 낸다
+    const t = el('div', 'msg-text md');
+    t.innerHTML = DOMPurify.sanitize(marked.parse(String(text)));
+    b.append(t);
+  } else b.append(el('div', 'msg-text', text));
   $('chat').append(b);
   $('chat').scrollTop = $('chat').scrollHeight;
 }
