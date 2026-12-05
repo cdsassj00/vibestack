@@ -112,3 +112,4 @@ pre, .panel pre, .inspect-drawer pre, .engine-card pre { background: var(--v-cod
 .vs-scope .vs-scope-def:hover { border-color: var(--v-accent); color: var(--v-ink); }
 #slideCanvas .vs-scope { flex: none; }
 @media (max-width: 850px) { .vs-scope { flex-wrap: wrap; padding: 8px 10px; } .vs-scope-label { width: 100%; } }
+.vs-next { color: var(--v-accent-hi) !important; }
