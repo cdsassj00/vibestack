@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>분류 모델 평가 지표 - VibeStack</title>
+  <meta name="description" content="정확도·정밀도·재현율·F1, TP·FP·FN·TN, 임계값, ROC·AUC를 20행 예시 데이터로 직접 바꿔 보며 익히는 페이지">
+  <meta name="theme-color" content="#000000">
+  <script>try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ko')localStorage.setItem('app_lang',q);if(localStorage.getItem('app_lang')==='en')document.documentElement.lang='en'}catch(e){}</script>
+  <script>try{var t=localStorage.getItem('app_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/style.css?v=4.4.0">
+  <link rel="stylesheet" href="/eval/eval.css?v=1">
+</head>
+<body class="page-eval">
+  <header class="app-header">
+    <a class="cdsa-banner" href="https://cdsa.kr" target="_blank" rel="noopener">
+      <span class="cb-tag">CDSA</span>
+      <span class="cb-full">한국데이터사이언티스트협회 홈페이지</span><span class="cb-short">한국데이터사이언티스트협회</span>
+      <span class="cb-url">cdsa.kr</span>
+      <span class="cb-go"><span>바로가기</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+    </a>
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="VibeStack 처음으로">
+        <span class="brand-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+        <span class="brand-title">VibeStack</span>
+      </a>
+
+      <nav class="site-switch" aria-label="서비스 선택" data-site-nav="eval"></nav>
+      <script src="/shared/site-nav.js?v=3" defer></script>
+
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="btn btn-icon btn-secondary" title="테마 변경" aria-label="테마 변경"></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero ev-hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-content">
+        <p class="overline-label">데이터 분석 기초 · 분류 모델</p>
+        <h1 class="hero-title">분류 모델 평가 지표<br><span class="hero-title-accent">정확도 · 정밀도 · 재현율 · F1 · ROC · AUC</span></h1>
+        <p class="hero-sub">복지 위기가구 20곳의 예시 데이터로 TP·FP·FN·TN을 직접 세어 보고, 임계값을 움직이며 지표가 어떻게 바뀌는지 확인합니다. 업무 목적에 따라 어떤 지표를 먼저 봐야 하는지도 공공 사례로 정리합니다.</p>
+        <nav class="ev-toc" aria-label="이 페이지 차례">
+          <a href="#terms">1. 용어 읽는 법</a>
+          <a href="#lab">2. 20가구로 세어 보기</a>
+          <a href="#metrics">3. 지표 네 가지</a>
+          <a href="#when">4. 언제 무엇을 보나</a>
+          <a href="#trap">5. 정확도만 보면 안 되는 경우</a>
+          <a href="#threshold">6. 임계값</a>
+          <a href="#roc">7. ROC와 AUC</a>
+          <a href="#summary">8. 한 장 정리</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 1. 용어 -->
+    <section class="ev-sec" id="terms">
+      <div class="container">
+        <p class="overline-label">1. 용어 읽는 법</p>
+        <h2 class="ev-h2">TP·FP·FN·TN은 두 글자를 따로 읽습니다</h2>
+        <p class="ev-lead">분류 모델은 각 가구를 <b>위기</b>(찾으려는 대상, 양성 Positive) 또는 <b>위기 아님</b>(음성 Negative)으로 판정합니다. 양성은 좋은 것이 아니라 <b>찾으려는 대상</b>이라는 뜻입니다.</p>
+        <div class="ev-rule">
+          <div><span class="big">두 번째 글자 P · N</span><p>모델이 무엇이라고 판정했는가<br>P = 위기라고 판정, N = 위기 아님이라고 판정</p></div>
+          <div><span class="big">첫 번째 글자 T · F</span><p>그 판정이 맞았는가<br>T = 맞음(True), F = 틀림(False)</p></div>
+        </div>
+        <div class="ev-four">
+          <div class="c-tp"><b>TP</b><span>위기라고 판정 · 맞음</span><em>맞게 찾음</em><p>실제 위기가구를 위기로 찾아냈습니다.</p></div>
+          <div class="c-fp"><b>FP</b><span>위기라고 판정 · 틀림</span><em>잘못 경보</em><p>위기가 아닌 가구를 위기로 판정했습니다. 헛걸음 방문이 생깁니다.</p></div>
+          <div class="c-fn"><b>FN</b><span>위기 아님이라고 판정 · 틀림</span><em>놓침</em><p>실제 위기가구를 위기 아님으로 넘겼습니다. 도움이 필요한 가구가 빠집니다.</p></div>
+          <div class="c-tn"><b>TN</b><span>위기 아님이라고 판정 · 맞음</span><em>맞게 넘김</em><p>위기가 아닌 가구를 위기 아님으로 판정했습니다.</p></div>
+        </div>
+        <p class="ev-note">모든 분류 모델의 실수는 두 종류뿐입니다. <b>잘못 경보(FP)</b>와 <b>놓침(FN)</b>입니다. 어떤 지표를 볼지는 이 두 실수 가운데 어느 쪽이 더 큰 손해인지로 정합니다.</p>
+      </div>
+    </section>
+
+    <!-- 2. 실습 -->
+    <section class="ev-sec" id="lab">
+      <div class="container container-wide">
+        <p class="overline-label">2. 20가구로 세어 보기</p>
+        <h2 class="ev-h2">임계값을 움직이면 판정과 지표가 함께 바뀝니다</h2>
+        <p class="ev-lead">모델은 가구마다 위기일 가능성을 0~1 사이 <b>점수</b>로 냅니다. 점수가 <b>임계값 이상</b>이면 위기로 판정합니다. 실제 위기가구는 20곳 가운데 8곳입니다(가상 자료).</p>
+        <div class="ev-lab">
+          <div class="ev-table-wrap">
+            <table class="ev-table">
+              <thead><tr><th>가구</th><th>관찰된 신호</th><th class="num">모델 점수</th><th>실제</th><th>판정</th><th>결과</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <aside class="ev-panel">
+            <label class="ev-thr"><span>임계값 <b class="thr-val">0.50</b></span><input class="thr" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="임계값"></label>
+            <div class="ev-presets"><button type="button" data-t="0.3">0.30</button><button type="button" data-t="0.5">0.50</button><button type="button" data-t="0.7">0.70</button><button type="button" data-t="0.9">0.90</button></div>
+            <div class="ev-matrix" role="table" aria-label="혼동행렬">
+              <div class="mx-corner" role="cell"></div>
+              <div class="mx-head" role="columnheader">위기로 판정</div>
+              <div class="mx-head" role="columnheader">위기 아님으로 판정</div>
+              <div class="mx-side" role="rowheader">실제 위기<small>8가구</small></div>
+              <div class="mx-cell c-tp" role="cell"><b class="n-tp">0</b><span>TP 맞게 찾음</span></div>
+              <div class="mx-cell c-fn" role="cell"><b class="n-fn">0</b><span>FN 놓침</span></div>
+              <div class="mx-side" role="rowheader">실제 위기 아님<small>12가구</small></div>
+              <div class="mx-cell c-fp" role="cell"><b class="n-fp">0</b><span>FP 잘못 경보</span></div>
+              <div class="mx-cell c-tn" role="cell"><b class="n-tn">0</b><span>TN 맞게 넘김</span></div>
+            </div>
+            <p class="ev-sum" id="sumLine"></p>
+            <ul class="ev-bars">
+              <li><span>정확도</span><i><s class="b-accuracy"></s></i><b class="v-accuracy">-</b><small class="f-accuracy"></small></li>
+              <li><span>정밀도</span><i><s class="b-precision"></s></i><b class="v-precision">-</b><small class="f-precision"></small></li>
+              <li><span>재현율</span><i><s class="b-recall"></s></i><b class="v-recall">-</b><small class="f-recall"></small></li>
+              <li><span>F1</span><i><s class="b-f1"></s></i><b class="v-f1">-</b><small class="f-f1"></small></li>
+            </ul>
+          </aside>
+        </div>
+        <p class="ev-note">혼동행렬에서 <b>정밀도는 왼쪽 세로 칸</b>(위기로 판정한 가구)만 보고, <b>재현율은 위쪽 가로 칸</b>(실제 위기가구)만 봅니다. 두 지표가 헷갈릴 때는 분모가 '판정' 기준인지 '실제' 기준인지를 확인합니다.</p>
+      </div>
+    </section>
+
+    <!-- 3. 지표 -->
+    <section class="ev-sec" id="metrics">
+      <div class="container">
+        <p class="overline-label">3. 지표 네 가지</p>
+        <h2 class="ev-h2">지표마다 묻는 질문이 다릅니다</h2>
+        <p class="ev-lead">아래 숫자는 위 실습의 현재 임계값(<b class="thr-val">0.50</b>) 기준입니다.</p>
+        <div class="ev-cards">
+          <article>
+            <h3>정확도 <span>Accuracy</span></h3>
+            <p class="q">전체 가운데 판정이 맞은 비율은?</p>
+            <p class="fx">(TP + TN) ÷ 전체</p>
+            <p class="now"><span class="f-accuracy"></span> = <b class="v-accuracy">-</b></p>
+            <p>두 종류의 실수를 구분하지 않고 맞은 개수만 셉니다. 위기가구가 드물면 높게 나와도 쓸모없는 모델일 수 있습니다(5장).</p>
+          </article>
+          <article>
+            <h3>정밀도 <span>Precision</span></h3>
+            <p class="q">위기라고 판정한 가구 가운데 진짜 위기는 몇 %인가?</p>
+            <p class="fx">TP ÷ (TP + FP)</p>
+            <p class="now"><span class="f-precision"></span> = <b class="v-precision">-</b></p>
+            <p>판정을 믿고 움직였을 때 헛걸음이 얼마나 적은지 보여 줍니다. 잘못 경보(FP)가 늘면 낮아집니다.</p>
+          </article>
+          <article>
+            <h3>재현율 <span>Recall · 민감도</span></h3>
+            <p class="q">실제 위기가구 가운데 몇 %를 찾아냈는가?</p>
+            <p class="fx">TP ÷ (TP + FN)</p>
+            <p class="now"><span class="f-recall"></span> = <b class="v-recall">-</b></p>
+            <p>도움이 필요한 가구를 얼마나 빠뜨리지 않았는지 보여 줍니다. 놓침(FN)이 늘면 낮아집니다.</p>
+          </article>
+          <article>
+            <h3>F1 점수 <span>F1 score</span></h3>
+            <p class="q">정밀도와 재현율을 함께 보면 몇 점인가?</p>
+            <p class="fx">2 × 정밀도 × 재현율 ÷ (정밀도 + 재현율)</p>
+            <p class="now"><span class="f-f1"></span> = <b class="v-f1">-</b></p>
+            <p>둘의 조화평균이라 한쪽이 낮으면 F1도 낮아집니다. 정밀도 1.00, 재현율 0.10이면 평균은 0.55지만 F1은 0.18입니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 언제 -->
+    <section class="ev-sec" id="when">
+      <div class="container">
+        <p class="overline-label">4. 언제 무엇을 보나</p>
+        <h2 class="ev-h2">놓침의 손해와 잘못 경보의 손해를 비교합니다</h2>
+        <p class="ev-lead">같은 모델이라도 업무 목적이 다르면 먼저 볼 지표가 다릅니다. 기준은 하나입니다. <b>FN(놓침) 한 건과 FP(잘못 경보) 한 건 가운데 어느 쪽이 더 큰 손해인가</b>입니다.</p>
+        <div class="ev-when">
+          <article class="w-recall">
+            <h3>재현율을 먼저 봅니다</h3>
+            <p class="cond">놓침(FN)의 손해가 클 때</p>
+            <ul>
+              <li><b>복지 위기가구 발굴</b> 놓치면 생계·안전 위험, 잘못 경보는 확인 방문 한 번</li>
+              <li><b>감염병 의심자 선별검사</b> 놓치면 지역 확산, 잘못 경보는 추가 검사</li>
+              <li><b>아동학대 위험 조기 발견</b> 놓친 한 건의 피해가 매우 큼</li>
+              <li><b>산불·누수 감지 센서</b> 늦게 알면 피해가 커짐</li>
+            </ul>
+            <p class="how">임계값을 낮춰 더 많이 찾고, 늘어난 잘못 경보는 사람이 2차 확인으로 거릅니다.</p>
+          </article>
+          <article class="w-precision">
+            <h3>정밀도를 먼저 봅니다</h3>
+            <p class="cond">잘못 경보(FP)의 손해가 클 때, 확인 인력이 적을 때</p>
+            <ul>
+              <li><b>부정수급 조사 대상 선정</b> 잘못 지목하면 억울한 조사, 조사 인력은 한정</li>
+              <li><b>세무조사 대상 선정</b> 성실 납세자 부담과 행정 비용</li>
+              <li><b>급여·보조금 자동 지급 중단</b> 잘못 중단하면 생계에 직접 피해</li>
+              <li><b>민원 메일 자동 스팸 처리</b> 정상 민원이 사라지면 안 됨</li>
+            </ul>
+            <p class="how">임계값을 높여 확실한 것만 판정합니다. 놓친 건은 다른 경로(신고·정기 점검)로 보완합니다.</p>
+          </article>
+          <article class="w-f1">
+            <h3>F1 점수를 봅니다</h3>
+            <p class="cond">두 실수가 모두 부담이고, 찾는 대상이 드물 때</p>
+            <ul>
+              <li><b>긴급 민원 자동 분류</b> 놓쳐도, 일반 민원을 긴급으로 올려도 업무가 밀림</li>
+              <li><b>공문서 속 개인정보 포함 문서 탐지</b> 놓치면 유출, 과탐지는 검토 부담</li>
+              <li><b>여러 모델 가운데 하나를 고를 때</b> 하나의 숫자로 비교</li>
+            </ul>
+            <p class="how">F1이 같아도 정밀도·재현율 가운데 어느 쪽이 낮은지 따로 확인합니다.</p>
+          </article>
+          <article class="w-acc">
+            <h3>정확도를 봅니다</h3>
+            <p class="cond">분류 항목의 비율이 비슷하고, 실수의 손해가 비슷할 때</p>
+            <ul>
+              <li><b>민원 담당 부서 자동 배정</b> 틀리면 재배정, 부서별 건수가 고른 경우</li>
+              <li><b>문서 종류 분류</b> 공문·보도자료·회의록처럼 비율이 비슷한 경우</li>
+              <li><b>설문 응답 주제 분류</b> 틀려도 손해가 크지 않은 경우</li>
+            </ul>
+            <p class="how">찾는 대상이 전체의 10% 아래로 드물면 정확도만으로 판단하지 않습니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 함정 -->
+    <section class="ev-sec" id="trap">
+      <div class="container">
+        <p class="overline-label">5. 정확도만 보면 안 되는 경우</p>
+        <h2 class="ev-h2">아무것도 찾지 않는 모델도 정확도 98%가 나옵니다</h2>
+        <p class="ev-lead">1,000가구 가운데 위기가구가 20곳이라고 합시다. 모델이 모든 가구를 <b>위기 아님</b>으로 판정하면 어떻게 될까요.</p>
+        <div class="ev-trap">
+          <div class="ev-matrix small" role="table" aria-label="모두 위기 아님으로 판정한 경우의 혼동행렬">
+            <div class="mx-corner" role="cell"></div>
+            <div class="mx-head" role="columnheader">위기로 판정</div>
+            <div class="mx-head" role="columnheader">위기 아님으로 판정</div>
+            <div class="mx-side" role="rowheader">실제 위기<small>20가구</small></div>
+            <div class="mx-cell c-tp" role="cell"><b>0</b><span>TP</span></div>
+            <div class="mx-cell c-fn" role="cell"><b>20</b><span>FN 놓침</span></div>
+            <div class="mx-side" role="rowheader">실제 위기 아님<small>980가구</small></div>
+            <div class="mx-cell c-fp" role="cell"><b>0</b><span>FP</span></div>
+            <div class="mx-cell c-tn" role="cell"><b>980</b><span>TN</span></div>
+          </div>
+          <ul class="ev-trap-list">
+            <li><span>정확도</span><b>98%</b><small>(0 + 980) ÷ 1,000</small></li>
+            <li><span>재현율</span><b>0%</b><small>0 ÷ (0 + 20) · 위기가구를 하나도 찾지 못함</small></li>
+            <li><span>정밀도</span><b>계산 불가</b><small>위기로 판정한 가구가 없음</small></li>
+          </ul>
+        </div>
+        <p class="ev-note">공공 분야에서 찾으려는 대상(위기가구, 부정수급, 체납, 위험 시설)은 대개 드뭅니다. 이런 데이터에서는 정확도가 높게 나오기 쉬우므로 <b>재현율·정밀도·F1을 함께</b> 확인합니다. 보고서에 정확도만 적혀 있다면 혼동행렬을 요청합니다.</p>
+      </div>
+    </section>
+
+    <!-- 6. 임계값 -->
+    <section class="ev-sec" id="threshold">
+      <div class="container">
+        <p class="overline-label">6. 임계값</p>
+        <h2 class="ev-h2">임계값은 모델이 아니라 업무가 정합니다</h2>
+        <p class="ev-lead">모델은 점수만 냅니다. 몇 점부터 위기로 볼지는 사람이 정하는 <b>임계값</b>이고, 기본값 0.5에는 특별한 근거가 없습니다.</p>
+        <div class="ev-tradeoff">
+          <div><h3>임계값을 낮추면</h3><p>더 많은 가구를 위기로 판정합니다.</p><p class="up">재현율 올라감 · 놓침(FN) 줄어듦</p><p class="down">정밀도 내려감 · 잘못 경보(FP) 늘어남</p></div>
+          <div><h3>임계값을 높이면</h3><p>점수가 아주 높은 가구만 위기로 판정합니다.</p><p class="up">정밀도 올라감 · 잘못 경보(FP) 줄어듦</p><p class="down">재현율 내려감 · 놓침(FN) 늘어남</p></div>
+        </div>
+        <p class="ev-lead">같은 20가구 데이터로 목적에 맞는 임계값을 골라 봅니다. 누르면 2장 실습으로 이동합니다.</p>
+        <div class="ev-goals">
+          <button type="button" data-t="0.3" data-go="lab"><b>한 가구도 놓치지 않기</b><span>임계값 0.30 · 사각지대 발굴처럼 재현율이 우선인 경우</span></button>
+          <button type="button" data-t="0.5" data-go="lab"><b>기본값</b><span>임계값 0.50 · 근거 없이 쓰는 출발점</span></button>
+          <button type="button" data-t="0.8" data-go="lab"><b>조사 인력이 적어 확실한 곳만</b><span>임계값 0.80 · 부정수급 조사처럼 정밀도가 우선인 경우</span></button>
+        </div>
+        <p class="ev-note">이 데이터에서 임계값 0.30·0.70·0.80·0.90의 정확도는 모두 0.70으로 같습니다. 그런데 재현율은 1.00에서 0.25까지, 정밀도는 0.57에서 1.00까지 달라집니다. 정확도 하나로는 이 차이가 보이지 않습니다.</p>
+        <p class="ev-note">실무에서는 '위기가구는 90% 이상 찾되, 방문 가능 인원은 월 100가구' 같은 조건을 먼저 정하고, 그 조건을 만족하는 임계값을 검증 데이터에서 고릅니다.</p>
+      </div>
+    </section>
+
+    <!-- 7. ROC -->
+    <section class="ev-sec" id="roc">
+      <div class="container">
+        <p class="overline-label">7. ROC와 AUC</p>
+        <h2 class="ev-h2">모든 임계값의 결과를 한 그림에 그린 것이 ROC 곡선입니다</h2>
+        <div class="ev-roc">
+          <div class="ev-roc-fig">
+            <svg id="rocSvg" viewBox="0 0 300 326" role="img" aria-label="20가구 데이터의 ROC 곡선"></svg>
+            <label class="ev-thr"><span>임계값 <b class="thr-val">0.50</b></span><input class="thr" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="임계값"></label>
+            <p class="ev-roc-now" id="rocNow"></p>
+          </div>
+          <div class="ev-roc-text">
+            <h3>ROC 곡선 읽는 법</h3>
+            <ul>
+              <li>임계값을 1에서 0으로 내리며 (잘못 경보 비율, 재현율) 점을 찍어 이은 선입니다.</li>
+              <li><b>가로축 잘못 경보 비율(FPR)</b> = FP ÷ (FP + TN). 위기 아닌 가구 가운데 잘못 경보를 받은 비율입니다.</li>
+              <li><b>세로축 재현율(TPR)</b> = TP ÷ (TP + FN). 위기가구 가운데 찾아낸 비율입니다.</li>
+              <li>선이 <b>왼쪽 위 모서리</b>에 가까울수록 잘못 경보는 적게, 찾기는 많이 하는 모델입니다.</li>
+              <li>점선 대각선은 점수를 무작위로 매긴 모델입니다.</li>
+            </ul>
+            <h3>AUC 읽는 법</h3>
+            <ul>
+              <li>ROC 곡선 아래 넓이입니다. 0.5면 무작위와 같고, 1.0이면 위기가구와 아닌 가구를 완전히 나눕니다.</li>
+              <li>뜻으로 풀면, <b>위기가구 하나와 위기 아닌 가구 하나를 아무렇게나 뽑았을 때 위기가구의 점수가 더 높을 확률</b>입니다.</li>
+              <li>이 데이터에서 위기가구 <b id="aucPos">8</b>곳 × 위기 아닌 가구 <b id="aucNeg">12</b>곳 = <b id="aucPairs">96</b>쌍 가운데 위기가구 점수가 더 높은 쌍은 <b id="aucWin">82</b>쌍입니다. AUC = <b id="aucVal">0.854</b>입니다.</li>
+              <li>AUC는 임계값과 상관없이 <b>모델이 두 집단을 점수로 얼마나 잘 나누는지</b>를 봅니다. 모델끼리 비교할 때 쓰고, 실제로 운영할 때는 임계값을 정한 뒤 정밀도·재현율을 다시 봅니다.</li>
+              <li>찾는 대상이 매우 드물면 AUC가 높아도 정밀도가 낮을 수 있습니다. 이때는 정밀도-재현율 곡선(PR 곡선)도 함께 봅니다.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. 정리 -->
+    <section class="ev-sec" id="summary">
+      <div class="container">
+        <p class="overline-label">8. 한 장 정리</p>
+        <h2 class="ev-h2">지표별 질문과 공식</h2>
+        <div class="ev-table-wrap">
+          <table class="ev-table ev-sumtable">
+            <thead><tr><th>지표</th><th>묻는 질문</th><th>공식</th><th>먼저 보는 경우</th></tr></thead>
+            <tbody>
+              <tr><td>정확도</td><td>전체 가운데 맞은 비율</td><td>(TP + TN) ÷ 전체</td><td>항목 비율이 비슷하고 실수 손해가 비슷할 때</td></tr>
+              <tr><td>정밀도</td><td>위기라고 한 것 가운데 진짜 비율</td><td>TP ÷ (TP + FP)</td><td>잘못 경보의 손해가 클 때, 확인 인력이 적을 때</td></tr>
+              <tr><td>재현율</td><td>진짜 위기 가운데 찾아낸 비율</td><td>TP ÷ (TP + FN)</td><td>놓침의 손해가 클 때</td></tr>
+              <tr><td>F1 점수</td><td>정밀도와 재현율을 함께 본 점수</td><td>2PR ÷ (P + R)</td><td>두 실수가 모두 부담이고 대상이 드물 때</td></tr>
+              <tr><td>특이도</td><td>위기 아닌 가구 가운데 맞게 넘긴 비율</td><td>TN ÷ (TN + FP)</td><td>선별검사에서 재현율과 짝으로 봄</td></tr>
+              <tr><td>AUC</td><td>점수로 두 집단을 나누는 능력</td><td>ROC 곡선 아래 넓이</td><td>임계값을 정하기 전 모델끼리 비교할 때</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ol class="ev-steps">
+          <li>찾으려는 대상(양성)을 정합니다.</li>
+          <li>놓침(FN)과 잘못 경보(FP) 가운데 어느 쪽이 더 큰 손해인지 정합니다.</li>
+          <li>모델 비교는 AUC나 F1로, 운영 기준은 업무 조건에 맞는 임계값과 정밀도·재현율로 정합니다.</li>
+          <li>보고할 때는 지표 하나가 아니라 혼동행렬을 함께 보여 줍니다.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/eval/eval.js?v=1"></script>
+</body>
+</html>
