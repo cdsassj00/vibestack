@@ -23,6 +23,7 @@
     { id: 'ref', path: '/ref/', ko: ['개발 자료 사전', '개발 자료'], en: ['Dev References', 'Dev Refs'] },
     { id: 'atlas', path: '/agent-atlas/', ko: ['에이전트 동작 구조도', '에이전트 구조'], en: ['Agent Runtime Atlas', 'Agent Atlas'] },
     { id: 'rag', path: '/rag/', ko: ['RAG·맥락주입', 'RAG'], en: ['RAG & Context Injection', 'RAG'] },
+    { id: 'eval', path: '/eval/', ko: ['분류 모델 평가 지표', '모델 평가'], en: ['Classification Metrics', 'Metrics'] },
     { id: 'chalk', path: '/chalk/', ko: ['초크토크 도식', '초크토크'], en: ['Chalk Talk Diagrams', 'Chalk Talk'] }
   ];
 
