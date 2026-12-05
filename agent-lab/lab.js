@@ -34,7 +34,8 @@ let totalIn = 0, totalOut = 0;
 const SYSTEM = () => [
   '당신은 공공기관 업무를 돕는 에이전트입니다. 브라우저 안의 가상 작업 폴더에서만 일합니다.',
   '도구: list_files(파일 목록), read_file(파일 읽기), write_file(파일 저장), run_python(파이썬 실행).',
-  'run_python은 작업 폴더가 현재 폴더인 파이썬입니다. pandas를 쓸 수 있고, 결과는 print로 출력하세요. 인터넷은 쓸 수 없습니다.',
+  'run_python은 작업 폴더가 현재 폴더인 파이썬입니다. pandas·openpyxl(엑셀)을 쓸 수 있고, 결과는 print로 출력하세요. 인터넷은 쓸 수 없습니다.',
+  '파이썬에서 저장한 파일(엑셀 등)은 작업 폴더에 남고 사용자가 내려받을 수 있습니다. 엑셀·이미지 같은 이진 파일은 read_file이 아니라 run_python으로 다루세요.',
   '파일 내용을 모르면 먼저 읽고, 계산은 파이썬으로 하세요. 끝나면 한국어로 짧게 결과를 보고하세요.',
   '현재 파일: ' + Object.keys(files).join(', ')
 ].join('\n');
@@ -69,9 +70,20 @@ function light(kind) {
 
 // ---------------- 기록(트레이스) ----------------
 const WHERE = { browser: ['브라우저', 'w-b'], relay: ['Worker 중계', 'w-r'], model: ['모델', 'w-m'] };
-function step(kind, title, summary, detail, where = 'browser') {
+const PACE = { slow: 1600, normal: 700, fast: 0 };
+let nextResolve = null;
+function waitNext() {
+  $('next').disabled = false;
+  return new Promise((r) => { nextResolve = () => { $('next').disabled = true; nextResolve = null; r(); }; });
+}
+async function step(kind, title, summary, detail, where = 'browser') {
   stepNo++;
   light(kind);
+  $('nowNo').textContent = String(stepNo).padStart(2, '0');
+  $('nowTitle').textContent = title;
+  $('nowSum').textContent = summary || '';
+  $('nowWhere').textContent = WHERE[where][0];
+  $('nowWhere').className = 'now-where ' + WHERE[where][1];
   const li = el('li', 'tr-item');
   const head = el('div', 'tr-head');
   head.append(el('span', 'tr-no', String(stepNo).padStart(2, '0')), el('span', 'tr-title', title), el('span', 'tr-where ' + WHERE[where][1], WHERE[where][0]));
@@ -86,6 +98,11 @@ function step(kind, title, summary, detail, where = 'browser') {
   li.addEventListener('click', (e) => { if (!e.target.closest('details')) light(kind); });
   $('trace').append(li);
   const tr = $('trace'); tr.scrollTop = tr.scrollHeight;
+  const mode = $('pace').value;
+  if (running && kind !== 'done' && kind !== 'error') {
+    if (mode === 'step') await waitNext();
+    else if (PACE[mode]) await new Promise(r => setTimeout(r, PACE[mode]));
+  }
   return li;
 }
 const estTokens = (s) => Math.ceil(s.length / 2);
@@ -112,17 +129,19 @@ function renderFiles() {
   for (const name of Object.keys(files).sort()) {
     const b = el('button', 'file' + (name === openFile ? ' on' : ''));
     b.type = 'button';
-    b.append(el('span', 'file-name', name), el('span', 'file-size', files[name].length + '자'));
+    b.append(el('span', 'file-name', name), el('span', 'file-size', sizeOf(files[name])));
     b.onclick = () => { openFile = name; renderFiles(); };
     ul.append(b);
   }
-  $('fileView').textContent = openFile && files[openFile] != null ? files[openFile] : '파일을 고르면 내용이 보입니다.';
+  const v = openFile != null ? files[openFile] : null;
+  $('fileView').textContent = v == null ? '파일을 고르면 내용이 보입니다.' : typeof v === 'string' ? v : `이진 파일(${sizeOf(v)})이라 여기서는 내용을 보여 주지 않습니다. 내려받아 여세요.`;
+  $('download').disabled = v == null;
 }
 
 // ---------------- 파이썬 샌드박스 ----------------
 let pyWorker = null, pySeq = 0, pyReady = false;
 function runPython(code) {
-  if (!pyWorker) pyWorker = new Worker('./py-worker.js?v=1');
+  if (!pyWorker) pyWorker = new Worker('./py-worker.js?v=3');
   const id = ++pySeq;
   return new Promise((resolve) => {
     // 처음에는 Pyodide와 패키지를 받아 준비하므로 넉넉히 기다린다
@@ -141,25 +160,28 @@ function runPython(code) {
 }
 
 // ---------------- 도구 실행 ----------------
+const sizeOf = (v) => typeof v === 'string' ? `${v.length}자` : `${v.byteLength.toLocaleString()}바이트`;
 const clip = (s, n = 6000) => (s.length > n ? s.slice(0, n) + '\n... (이후 생략)' : s);
 async function runTool(name, args) {
-  if (name === 'list_files') return Object.keys(files).sort().map(k => `${k} (${files[k].length}자)`).join('\n') || '(비어 있음)';
+  if (name === 'list_files') return Object.keys(files).sort().map(k => `${k} (${sizeOf(files[k])})`).join('\n') || '(비어 있음)';
   if (name === 'read_file') {
     if (files[args.path] == null) return `오류: ${args.path} 파일이 없습니다. list_files로 이름을 확인하세요.`;
+    if (typeof files[args.path] !== 'string') return `${args.path}은 이진 파일(${sizeOf(files[args.path])})입니다. 내용은 run_python으로 여세요.`;
     return clip(files[args.path]);
   }
   if (name === 'write_file') {
     if (typeof args.path !== 'string' || !args.path || args.path.includes('..')) return '오류: 파일 이름이 올바르지 않습니다.';
     files[args.path] = String(args.content ?? '');
     openFile = args.path; renderFiles();
-    return `${args.path} 저장 (${files[args.path].length}자)`;
+    return `${args.path} 저장 (${sizeOf(files[args.path])})`;
   }
   if (name === 'run_python') {
     $('pyState').textContent = '파이썬 샌드박스 실행 중 (처음에는 준비에 몇 초 걸립니다)';
     const r = await runPython(String(args.code || ''));
     $('pyState').textContent = '';
     if (r.files) {
-      const changed = Object.keys(r.files).filter(k => files[k] !== r.files[k]);
+      const same = (a, b) => typeof a === 'string' || typeof b === 'string' ? a === b : a && b && a.byteLength === b.byteLength && a.every((x, i) => x === b[i]);
+      const changed = Object.keys(r.files).filter(k => !same(files[k], r.files[k]));
       Object.assign(files, r.files);
       if (changed.length) { openFile = changed[0]; renderFiles(); }
     }
@@ -228,14 +250,14 @@ async function run(userText) {
   if (!messages.length) messages.push({ role: 'system', content: SYSTEM() });
   messages.push({ role: 'user', content: userText });
   say('user', userText);
-  step('input', '사용자 입력', '채팅창의 문장을 하네스가 받아 대화 기록에 넣습니다.', userText);
+  await step('input', '사용자 입력', '채팅창의 문장을 하네스가 받아 대화 기록에 넣습니다.', userText);
   stopFlag = false;
   try {
     for (let turn = 1; turn <= MAX_STEPS; turn++) {
-      if (stopFlag) { step('error', '중단', '사용자가 반복을 멈췄습니다.'); break; }
+      if (stopFlag) { await step('error', '중단', '사용자가 반복을 멈췄습니다.'); break; }
       const ctxChars = JSON.stringify(messages).length + JSON.stringify(TOOLS).length;
-      step('context', `컨텍스트 조립 (${turn}번째 호출)`, `대화 ${messages.length}개 + 도구 ${TOOLS.length}개 정의를 묶습니다. 추정 약 ${estTokens(JSON.stringify(messages)) + estTokens(JSON.stringify(TOOLS))} 토큰 (${ctxChars.toLocaleString()}자).`, { model, messages, tools: TOOLS.map(t => t.function.name) });
-      step('call', '모델 호출', model === 'mock' ? '모의 모델이라 바깥으로 나가지 않습니다.' : 'Worker 중계로 보내고, Worker가 키를 붙여 OpenRouter의 모델에 전달합니다.', null, model === 'mock' ? 'browser' : 'relay');
+      await step('context', `컨텍스트 조립 (${turn}번째 호출)`, `대화 ${messages.length}개 + 도구 ${TOOLS.length}개 정의를 묶습니다. 추정 약 ${estTokens(JSON.stringify(messages)) + estTokens(JSON.stringify(TOOLS))} 토큰 (${ctxChars.toLocaleString()}자).`, { model, messages, tools: TOOLS.map(t => t.function.name) });
+      await step('call', '모델 호출', model === 'mock' ? '모의 모델이라 바깥으로 나가지 않습니다.' : 'Worker 중계로 보내고, Worker가 키를 붙여 OpenRouter의 모델에 전달합니다.', null, model === 'mock' ? 'browser' : 'relay');
       const t0 = performance.now();
       const data = await callModel(model);
       const ms = Math.round(performance.now() - t0);
@@ -243,10 +265,10 @@ async function run(userText) {
       const u = data.usage;
       if (u) { totalIn += u.prompt_tokens || 0; totalOut += u.completion_tokens || 0; $('usage').textContent = `누적 토큰 입력 ${totalIn.toLocaleString()} · 출력 ${totalOut.toLocaleString()}`; }
       const calls = msg.tool_calls || [];
-      step('reply', '모델 응답', `${ms.toLocaleString()}ms${u ? ` · 입력 ${u.prompt_tokens} / 출력 ${u.completion_tokens} 토큰` : ''} · ${calls.length ? '도구 호출 ' + calls.map(c => c.function.name).join(', ') : '도구 없이 답변'}`, msg, 'model');
+      await step('reply', '모델 응답', `${ms.toLocaleString()}ms${u ? ` · 입력 ${u.prompt_tokens} / 출력 ${u.completion_tokens} 토큰` : ''} · ${calls.length ? '도구 호출 ' + calls.map(c => c.function.name).join(', ') : '도구 없이 답변'}`, msg, 'model');
       messages.push({ role: 'assistant', content: msg.content || '', ...(calls.length ? { tool_calls: calls } : {}) });
       if (!calls.length) {
-        step('done', '완료', '모델이 더 부를 도구가 없다고 판단해 반복을 끝냅니다.');
+        await step('done', '완료', '모델이 더 부를 도구가 없다고 판단해 반복을 끝냅니다.');
         say('agent', msg.content || '(빈 답변)');
         break;
       }
@@ -254,25 +276,25 @@ async function run(userText) {
         let args = {};
         try { args = JSON.parse(c.function.arguments || '{}'); } catch { args = {}; }
         const name = c.function.name;
-        step('decide', `도구 판단: ${name}`, NEEDS_OK.has(name) ? '파일을 바꾸거나 코드를 실행하는 도구라 승인이 필요합니다.' : '읽기만 하는 도구라 바로 실행합니다.', args);
+        await step('decide', `도구 판단: ${name}`, NEEDS_OK.has(name) ? '파일을 바꾸거나 코드를 실행하는 도구라 승인이 필요합니다.' : '읽기만 하는 도구라 바로 실행합니다.', args);
         let ok = true;
         if (NEEDS_OK.has(name)) { light('approve'); ok = await askApproval(name, args); }
         let result;
         if (!ok) result = '사용자가 이 도구 실행을 거부했습니다.';
         else {
-          step(name === 'run_python' ? 'tool_py' : 'tool_files', `도구 실행: ${name}`, name === 'run_python' ? '파이썬 샌드박스(브라우저 안 Pyodide)에서 실행합니다.' : '가상 작업 폴더에서 처리합니다.', name === 'run_python' ? args.code : null);
+          await step(name === 'run_python' ? 'tool_py' : 'tool_files', `도구 실행: ${name}`, name === 'run_python' ? '파이썬 샌드박스(브라우저 안 Pyodide)에서 실행합니다.' : '가상 작업 폴더에서 처리합니다.', name === 'run_python' ? args.code : null);
           result = await runTool(name, args);
         }
-        step('result', `결과 되먹임: ${name}`, '실행 결과를 대화 기록에 넣어 다음 모델 호출에 함께 보냅니다.', result);
+        await step('result', `결과 되먹임: ${name}`, '실행 결과를 대화 기록에 넣어 다음 모델 호출에 함께 보냅니다.', result);
         messages.push({ role: 'tool', tool_call_id: c.id, content: result });
       }
-      if (turn === MAX_STEPS) step('error', '반복 한도', `${MAX_STEPS}번 호출해 멈춥니다.`);
+      if (turn === MAX_STEPS) { await step('error', '반복 한도', `${MAX_STEPS}번 호출해 멈춥니다.`); say('note', `모델을 ${MAX_STEPS}번 불렀는데도 끝나지 않아 멈췄습니다. 단계별 기록에서 어디서 막혔는지 확인할 수 있습니다.`); }
     }
   } catch (e) {
-    step('error', '오류', e.message);
+    await step('error', '오류', e.message);
     say('note', e.message + (model !== 'mock' ? ' 흐름만 확인하려면 모델에서 "모의 모델"을 고르세요.' : ''));
   } finally {
-    running = false; $('send').disabled = false; $('stop').disabled = true;
+    running = false; $('send').disabled = false; $('stop').disabled = true; $('next').disabled = true;
   }
 }
 let stopFlag = false;
@@ -282,6 +304,7 @@ function reset() {
   files = { ...SAMPLE_FILES }; messages = []; stepNo = 0; totalIn = totalOut = 0; openFile = null;
   $('chat').replaceChildren(); $('trace').replaceChildren(); $('usage').textContent = '';
   light('none'); renderFiles();
+  $('nowNo').textContent = '--'; $('nowTitle').textContent = '대기 중'; $('nowSum').textContent = '일을 시키면 하네스가 거치는 단계가 여기와 구조도에 하나씩 표시됩니다.'; $('nowWhere').textContent = ''; $('nowWhere').className = 'now-where';
   say('note', '가상 작업 폴더에 예시 파일 4개가 있습니다. 아래 예시를 누르거나 직접 일을 시켜 보세요.');
 }
 
@@ -290,8 +313,18 @@ for (const [v, t] of MODELS) { const o = el('option', null, t); o.value = v; $('
 for (const t of EXAMPLE_TASKS) { const b = el('button', 'ex', t); b.type = 'button'; b.onclick = () => { $('input').value = t; $('input').focus(); }; $('examples').append(b); }
 $('form').addEventListener('submit', (e) => { e.preventDefault(); const v = $('input').value; $('input').value = ''; run(v); });
 $('input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); } });
-$('stop').onclick = () => { stopFlag = true; };
+$('stop').onclick = () => { stopFlag = true; if (nextResolve) nextResolve(); };
+$('next').onclick = () => { if (nextResolve) nextResolve(); };
 $('reset').onclick = reset;
+$('download').onclick = () => {
+  const v = files[openFile];
+  if (v == null) return;
+  const blob = new Blob([v], { type: typeof v === 'string' ? 'text/plain;charset=utf-8' : 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = openFile.split('/').pop();
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
 document.querySelectorAll('.lab-tab').forEach(b => b.onclick = () => {
   document.querySelectorAll('.lab-tab').forEach(x => x.setAttribute('aria-selected', String(x === b)));
   document.querySelectorAll('.lab-pane').forEach(p => p.hidden = p.id !== b.dataset.pane);

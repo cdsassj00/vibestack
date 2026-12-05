@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="/style.css?v=4.4.0">
   <link rel="stylesheet" href="/ref/ref.css?v=1">
   <link rel="stylesheet" href="/agent-atlas/sandbox/sandbox.css?v=1">
+  <link rel="stylesheet" href="/agent-atlas/agent-nav.css?v=1">
+  <script src="/agent-atlas/agent-nav.js?v=1" defer></script>
 </head>
 <body class="page-ref page-sb">
   <header class="app-header">
@@ -41,7 +43,7 @@
     <section class="hero">
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-content">
-        <p class="overline-label"><a href="/agent-atlas/">에이전트는 어떻게 일을 하는가</a> · 2편</p>
+        <nav class="agent-nav" data-agent-nav="sandbox"></nav>
         <h1 class="hero-title">샌드박스<br><span class="hero-title-accent">도커 · 컨테이너 · 이미지 · 볼륨</span></h1>
         <p class="hero-sub">1편에서 에이전트는 모델이 고른 명령을 셸 도구로 실행했습니다. 그 명령이 어디서 돌아가는지가 이번 편의 주제입니다. 에이전트가 만든 코드를 내 컴퓨터와 떼어 놓고 실행하는 샌드박스를 용어부터 직접 꾸리는 방법, 서비스 플랫폼까지 정리합니다.</p>
       </div>
@@ -264,7 +266,7 @@ docker run --rm --network none --read-only --tmpfs /tmp \
 <li><b>자료 위치</b> 샌드박스가 어느 나라·어느 클라우드에서 도는지, 기관 반출 규정에 맞는지</li>
 <li><b>연결 방식</b> 쓰는 언어의 SDK, MCP 서버, 내 하네스의 셸 도구와 붙이기 쉬운지</li>
 </ul>
-<p class="sb-back"><a href="/agent-atlas/">← 1편 에이전트는 어떻게 일을 하는가</a></p>
+<p class="sb-back"><a href="/agent-atlas/">← 1편 구조도</a> · <a href="/agent-lab/">실습: 브라우저 에이전트 직접 시켜 보기 →</a></p>
 </section>
 
       </article>

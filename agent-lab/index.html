@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="/style.css?v=4.4.0">
   <link rel="stylesheet" href="/ref/ref.css?v=1">
   <link rel="stylesheet" href="/agent-lab/lab.css?v=1">
+  <link rel="stylesheet" href="/agent-atlas/agent-nav.css?v=1">
+  <script src="/agent-atlas/agent-nav.js?v=1" defer></script>
 </head>
 <body class="page-ref page-lab">
   <header class="app-header">
@@ -39,17 +41,25 @@
 
         <main id="top" class="lab-main">
     <div class="lab-intro container">
-      <p class="overline-label"><a href="/agent-atlas/">에이전트는 어떻게 일을 하는가</a> · 실습</p>
+      <nav class="agent-nav" data-agent-nav="lab"></nav>
       <h1 class="lab-title">브라우저 에이전트 실습</h1>
-      <p class="lab-sub">하네스와 파이썬 샌드박스가 이 브라우저 안에서 돕니다. 바깥으로 나가는 것은 모델 호출 한 번씩뿐입니다. 일을 시키면 오른쪽 구조도와 기록에서 단계마다 무슨 일이 일어나는지 볼 수 있습니다.</p>
+      <p class="lab-sub">하네스와 파이썬 샌드박스가 이 브라우저 안에서 돕니다. 바깥으로 나가는 것은 모델 호출뿐입니다. 진행 속도를 "한 단계씩"으로 두면 단계마다 멈춰서 구조도와 설명을 보며 넘길 수 있습니다.</p>
+      <div class="lab-bar">
+        <label class="lab-field">모델 <select id="model"></select></label>
+        <label class="lab-field">진행 속도
+          <select id="pace">
+            <option value="step">한 단계씩 (다음 버튼)</option>
+            <option value="slow" selected>느리게</option>
+            <option value="normal">보통</option>
+            <option value="fast">바로</option>
+          </select>
+        </label>
+        <label class="lab-check"><input type="checkbox" id="autoOk"> 자동 승인</label>
+        <button type="button" id="reset" class="lab-btn">처음부터</button>
+      </div>
     </div>
     <div class="lab container">
-      <section class="lab-left">
-        <div class="lab-bar">
-          <label class="lab-field">모델 <select id="model"></select></label>
-          <label class="lab-check"><input type="checkbox" id="autoOk"> 자동 승인</label>
-          <button type="button" id="reset" class="lab-btn">처음부터</button>
-        </div>
+      <section class="lab-chat">
         <div class="lab-tabs" role="tablist">
           <button type="button" class="lab-tab" data-pane="paneChat" aria-selected="true">대화</button>
           <button type="button" class="lab-tab" data-pane="paneFiles" aria-selected="false">작업 폴더</button>
@@ -64,10 +74,15 @@
         </div>
         <div id="paneFiles" class="lab-pane" hidden>
           <div id="files" class="files"></div>
+          <div class="file-actions"><button type="button" id="download" class="lab-btn" disabled>고른 파일 내려받기</button></div>
           <pre id="fileView" class="file-view"></pre>
         </div>
       </section>
-      <section class="lab-right">
+      <section class="lab-stage">
+        <div class="now" aria-live="polite">
+          <div class="now-top"><span id="nowNo" class="now-no">--</span><span id="nowTitle" class="now-title">대기 중</span><span id="nowWhere" class="now-where"></span><button type="button" id="next" class="lab-btn lab-primary now-next" disabled>다음 단계</button></div>
+          <p id="nowSum" class="now-sum">일을 시키면 하네스가 거치는 단계가 여기와 구조도에 하나씩 표시됩니다.</p>
+        </div>
         <div class="map-box"><svg id="map" viewBox="0 0 660 380" role="img" aria-label="브라우저 안의 사용자·하네스·컨텍스트·권한·파일 도구·파이썬 샌드박스·작업 폴더와 바깥의 Worker 중계·모델">
   <rect class="z-b" x="8" y="8" width="452" height="364" rx="16"/><text class="z-t" x="24" y="32">수강생 브라우저 안</text>
   <rect class="z-o" x="476" y="8" width="176" height="364" rx="16"/><text class="z-t" x="492" y="32">바깥</text>
@@ -75,13 +90,16 @@
   <path class="ln" d="M120 168 L120 200"/><path class="ln" d="M80 256 L80 286"/><path class="ln" d="M160 256 L300 286"/><path class="ln" d="M330 316 L230 316"/><path class="ln" d="M120 316 L150 316"/>
 <g data-n="user"><rect x="40" y="40" width="160" height="42" rx="10"/><text class="n-t" x="120.0" y="58.0" text-anchor="middle">사용자 · 채팅</text><text class="n-s" x="120.0" y="75.0" text-anchor="middle">입력과 승인</text></g><g data-n="loop"><rect x="30" y="112" width="180" height="56" rx="10"/><text class="n-t" x="120.0" y="137.0" text-anchor="middle">하네스 반복 관리</text><text class="n-s" x="120.0" y="154.0" text-anchor="middle">호출 → 도구 → 되먹임</text></g><g data-n="ctx"><rect x="262" y="112" width="170" height="56" rx="10"/><text class="n-t" x="347.0" y="137.0" text-anchor="middle">컨텍스트 조립</text><text class="n-s" x="347.0" y="154.0" text-anchor="middle">대화 · 도구 정의</text></g><g data-n="perm"><rect x="30" y="200" width="180" height="56" rx="10"/><text class="n-t" x="120.0" y="225.0" text-anchor="middle">도구 연결 · 권한</text><text class="n-s" x="120.0" y="242.0" text-anchor="middle">쓰기·실행은 승인</text></g><g data-n="ftool"><rect x="22" y="286" width="116" height="56" rx="10"/><text class="n-t" x="80.0" y="311.0" text-anchor="middle">파일 도구</text><text class="n-s" x="80.0" y="328.0" text-anchor="middle">목록·읽기·쓰기</text></g><g data-n="fs"><rect x="150" y="286" width="90" height="56" rx="10"/><text class="n-t" x="195.0" y="311.0" text-anchor="middle">작업 폴더</text><text class="n-s" x="195.0" y="328.0" text-anchor="middle">가상 파일</text></g><g data-n="py"><rect x="258" y="286" width="180" height="56" rx="10"/><text class="n-t" x="348.0" y="311.0" text-anchor="middle">파이썬 샌드박스</text><text class="n-s" x="348.0" y="328.0" text-anchor="middle">Pyodide · Web Worker</text></g><g data-n="relay"><rect x="496" y="112" width="136" height="56" rx="10"/><text class="n-t" x="564.0" y="137.0" text-anchor="middle">Worker 중계</text><text class="n-s" x="564.0" y="154.0" text-anchor="middle">API 키 보관</text></g><g data-n="model"><rect x="496" y="220" width="136" height="56" rx="10"/><text class="n-t" x="564.0" y="245.0" text-anchor="middle">LLM</text><text class="n-s" x="564.0" y="262.0" text-anchor="middle">OpenRouter · 싼 모델</text></g>
 </svg></div>
-        <div class="tr-head-row"><h2>단계별 기록</h2><span id="usage" class="usage"></span></div>
-        <ol id="trace" class="trace"></ol>
       </section>
+      <aside class="lab-trace" aria-label="단계별 기록">
+        <div class="tr-head-row"><h2>단계별 기록</h2></div>
+        <p id="usage" class="usage"></p>
+        <ol id="trace" class="trace"></ol>
+      </aside>
     </div>
     <p class="lab-foot container">실습용 시험 페이지입니다. 입력한 내용과 가상 파일은 모델 호출 때 OpenRouter를 거쳐 모델 제공사로 전달되므로 개인정보나 기관 자료를 넣지 않습니다. 모델 호출은 한 사람당 1분에 15번으로 제한합니다.</p>
   </main>
 
-  <script type="module" src="/agent-lab/lab.js?v=1"></script>
+  <script type="module" src="/agent-lab/lab.js?v=3"></script>
 </body>
 </html>

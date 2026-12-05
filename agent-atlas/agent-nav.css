@@ -1,0 +1,10 @@
+/* 에이전트 페이지 묶음 탭 줄. 사이트 토큰(--tint 등)과 구조도 페이지 토큰(--v-*)을 모두 받는다. */
+.agent-nav { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: var(--v-tint, var(--tint)); }
+.agent-nav .an-label { padding: 0 8px 0 10px; font-size: 12px; font-weight: 700; color: var(--v-mut, var(--mut)); white-space: nowrap; }
+.agent-nav a { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px; color: var(--v-body, var(--body)); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .15s, color .15s; }
+.agent-nav a b { color: var(--v-fg-blue, var(--fg-blue)); font-weight: 700; }
+.agent-nav a:hover { background: var(--v-tint2, var(--tint2)); color: var(--v-ink, var(--ink)); }
+.agent-nav a[aria-current="page"] { background: var(--v-accent, var(--accent)); color: #fff; }
+.agent-nav a[aria-current="page"] b { color: #fff; }
+@media (max-width: 640px) { .agent-nav { border-radius: 16px; } .agent-nav .an-label { width: 100%; padding: 4px 10px 2px; } }
+@media print { .agent-nav { display: none; } }

@@ -14,8 +14,12 @@ function walk(FS, dir, out) {
     const p = dir + '/' + name;
     const st = FS.stat(p);
     if (FS.isDir(st.mode)) walk(FS, p, out);
-    else if (st.size <= 512 * 1024) {
-      try { out[p.slice('/workspace/'.length)] = FS.readFile(p, { encoding: 'utf8' }); } catch (e) { /* 글자가 아닌 파일은 건너뜀 */ }
+    else if (st.size <= 5 * 1024 * 1024) {
+      // 글자 파일은 문자열로, 엑셀·이미지 같은 이진 파일은 바이트 그대로 돌려준다
+      const bytes = FS.readFile(p);
+      let v;
+      try { v = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (_) { v = bytes; }
+      out[p.slice('/workspace/'.length)] = v;
     }
   }
 }
@@ -31,11 +35,20 @@ self.onmessage = async (e) => {
       const parts = full.split('/').slice(1, -1);
       let cur = '';
       for (const d of parts) { cur += '/' + d; try { FS.mkdir(cur); } catch (_) {} }
-      FS.writeFile(full, text, { encoding: 'utf8' });
+      if (typeof text === 'string') FS.writeFile(full, text, { encoding: 'utf8' });
+      else FS.writeFile(full, text);
     }
     p.setStdout({ batched: (s) => { stdout += s + '\n'; } });
     p.setStderr({ batched: (s) => { stderr += s + '\n'; } });
     await p.loadPackagesFromImports(code);
+    // pandas.to_excel/read_excel 은 속으로 openpyxl 을 쓰므로 코드에 이름이 없어도 미리 불러온다
+    // openpyxl 은 Pyodide 기본 묶음에 없어, 이 사이트에 함께 올려 둔 wheel 파일(./wheels/)로 처음 한 번 설치한다
+    if (/xlsx|excel|openpyxl/i.test(code) && !self._xl) {
+      await p.loadPackage('micropip');
+      const base = new URL('./wheels/', self.location.href).href;
+      await p.runPythonAsync(`import micropip\nawait micropip.install(['${base}et_xmlfile-2.0.0-py3-none-any.whl', '${base}openpyxl-3.1.5-py2.py3-none-any.whl'], deps=False)`);
+      self._xl = true;
+    }
     await p.runPythonAsync("import os, warnings\nwarnings.filterwarnings('ignore', category=DeprecationWarning)\nos.chdir('/workspace')");
     await p.runPythonAsync(code);
     const out = {};
