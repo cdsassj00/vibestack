@@ -18,7 +18,7 @@ function walk(FS, dir, out) {
       // 글자 파일은 문자열로, 엑셀·이미지 같은 이진 파일은 바이트 그대로 돌려준다
       const bytes = FS.readFile(p);
       let v;
-      try { v = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (_) { v = bytes; }
+      try { v = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes); } catch (_) { v = bytes; }
       out[p.slice('/workspace/'.length)] = v;
     }
   }
@@ -48,6 +48,13 @@ self.onmessage = async (e) => {
       const base = new URL('./wheels/', self.location.href).href;
       await p.runPythonAsync(`import micropip\nawait micropip.install(['${base}et_xmlfile-2.0.0-py3-none-any.whl', '${base}openpyxl-3.1.5-py2.py3-none-any.whl'], deps=False)`);
       self._xl = true;
+    }
+    // 한글(HWPX) 파일은 python-hwpx(순수 파이썬, lxml 사용)로 만든다. 이것도 사이트에 함께 올려 둔 wheel 로 처음 한 번 설치한다
+    if (/hwpx/i.test(code) && !self._hw) {
+      await p.loadPackage(['micropip', 'lxml']);
+      const base = new URL('./wheels/', self.location.href).href;
+      await p.runPythonAsync(`import micropip\nawait micropip.install('${base}python_hwpx-7.1.0-py3-none-any.whl', deps=False)`);
+      self._hw = true;
     }
     await p.runPythonAsync("import os, warnings\nwarnings.filterwarnings('ignore', category=DeprecationWarning)\nos.chdir('/workspace')");
     await p.runPythonAsync(code);

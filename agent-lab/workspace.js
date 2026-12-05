@@ -42,10 +42,40 @@ export const SAMPLE_FILES = {
     '3. 기타',
     '- 다음 회의는 11월 21일 오전 10시.'
   ].join('\n') + '\n',
+  'skills/hwpx.md': [
+    '# 한글(HWPX) 파일 만들기 안내서',
+    '',
+    '한글 문서(.hwpx)는 run_python에서 python-hwpx 라이브러리로 만듭니다. 설치는 하네스가 알아서 합니다.',
+    '',
+    '```python',
+    'from hwpx import HwpxDocument',
+    'doc = HwpxDocument.new()',
+    "doc.add_heading('주간 회의 결과 보고', level=1)   # 제목",
+    "doc.add_paragraph('1. 민원 처리 현황')             # 문단 한 줄",
+    "doc.add_paragraph('  가. 도로 분야 처리중 민원이 가장 많음')",
+    'rows = [["분야", "건수"], ["도로", "5"], ["환경", "4"]]',
+    't = doc.add_table(len(rows), len(rows[0]))         # 표(행, 열)',
+    'for r, row in enumerate(rows):',
+    '    for c, v in enumerate(row):',
+    '        t.set_cell_text(r, c, str(v))',
+    "doc.save('보고서.hwpx')                           # 저장",
+    "print('saved')",
+    '```',
+    '',
+    '규칙',
+    '- 번호는 1. → 가. → 1) 순서로 씁니다.',
+    '- 표는 칸을 합치지 않습니다.',
+    '- 문장은 주어와 서술어를 갖춘 완전한 문장으로 씁니다.',
+    '- 저장한 뒤 작업 폴더에 파일이 생겼는지 확인하고 보고합니다.'
+  ].join('\n') + '\n',
   'notes.txt': '오늘 할 일\n- 민원 현황 정리\n'
 };
+// k: 버튼 앞 이름표, t: 입력창에 들어갈 문장
 export const EXAMPLE_TASKS = [
-  '민원접수.csv를 분야별·처리상태별로 집계해서 report.md로 정리해줘',
-  '예산집행.csv에서 집행률이 50% 미만인 사업을 찾아 표로 알려줘',
-  '회의록.txt에서 결정사항과 할 일만 뽑아서 notes.txt 아래에 추가해줘'
+  { k: '정리', t: '민원접수.csv를 분야별·처리상태별로 집계해서 report.md로 정리해줘' },
+  { k: '찾기', t: '예산집행.csv에서 집행률이 50% 미만인 사업을 찾아 표로 알려줘' },
+  { k: '요약', t: '회의록.txt에서 결정사항과 할 일만 뽑아서 notes.txt 아래에 추가해줘' },
+  { k: 'CSV', t: '민원접수.csv에서 처리중·접수 상태 민원만 골라 미처리민원.csv로 저장해줘' },
+  { k: '엑셀', t: '예산집행.csv에 집행률 열을 더해 예산현황.xlsx로 만들고, 집행률 50% 미만 행은 빨간 글씨로 표시해줘' },
+  { k: '한글', t: '회의록.txt와 민원접수.csv를 바탕으로 주간 회의 결과 보고서를 보고서.hwpx(한글 파일)로 만들어줘' }
 ];

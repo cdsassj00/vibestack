@@ -7,7 +7,7 @@
  * 화면에 넣는 문자열은 textContent 로만 넣는다.
  */
 import { mountTheme } from '/ref/ref.js?v=1';
-import { SAMPLE_FILES, EXAMPLE_TASKS } from './workspace.js?v=1';
+import { SAMPLE_FILES, EXAMPLE_TASKS } from './workspace.js?v=2';
 import { marked } from 'https://cdn.jsdelivr.net/npm/marked@15.0.12/+esm';
 import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.2.6/+esm';
 
@@ -34,7 +34,9 @@ let totalIn = 0, totalOut = 0;
 const SYSTEM = () => [
   '당신은 공공기관 업무를 돕는 에이전트입니다. 브라우저 안의 가상 작업 폴더에서만 일합니다.',
   '도구: list_files(파일 목록), read_file(파일 읽기), write_file(파일 저장), run_python(파이썬 실행).',
-  'run_python은 작업 폴더가 현재 폴더인 파이썬입니다. pandas·openpyxl(엑셀)을 쓸 수 있고, 결과는 print로 출력하세요. 인터넷은 쓸 수 없습니다.',
+  'run_python은 작업 폴더가 현재 폴더인 파이썬입니다. pandas·openpyxl(엑셀)·python-hwpx(한글 HWPX)를 쓸 수 있고, 결과는 print로 출력하세요. 인터넷은 쓸 수 없습니다.',
+  'CSV를 저장할 때는 엑셀에서 한글이 깨지지 않도록 encoding="utf-8-sig"를 쓰세요.',
+  'skills/ 폴더에는 파일 형식별 작업 안내서가 있습니다. 한글(HWPX) 파일을 만들 때는 먼저 read_file로 skills/hwpx.md를 읽고 그대로 따르세요.',
   '파이썬에서 저장한 파일(엑셀 등)은 작업 폴더에 남고 사용자가 내려받을 수 있습니다. 엑셀·이미지 같은 이진 파일은 read_file이 아니라 run_python으로 다루세요.',
   '파일 내용을 모르면 먼저 읽고, 계산은 파이썬으로 하세요. 끝나면 한국어로 짧게 결과를 보고하세요.',
   '현재 파일: ' + Object.keys(files).join(', ')
@@ -141,7 +143,7 @@ function renderFiles() {
 // ---------------- 파이썬 샌드박스 ----------------
 let pyWorker = null, pySeq = 0, pyReady = false;
 function runPython(code) {
-  if (!pyWorker) pyWorker = new Worker('./py-worker.js?v=3');
+  if (!pyWorker) pyWorker = new Worker('./py-worker.js?v=5');
   const id = ++pySeq;
   return new Promise((resolve) => {
     // 처음에는 Pyodide와 패키지를 받아 준비하므로 넉넉히 기다린다
@@ -305,12 +307,12 @@ function reset() {
   $('chat').replaceChildren(); $('trace').replaceChildren(); $('usage').textContent = '';
   light('none'); renderFiles();
   $('nowNo').textContent = '--'; $('nowTitle').textContent = '대기 중'; $('nowSum').textContent = '일을 시키면 하네스가 거치는 단계가 여기와 구조도에 하나씩 표시됩니다.'; $('nowWhere').textContent = ''; $('nowWhere').className = 'now-where';
-  say('note', '가상 작업 폴더에 예시 파일 4개가 있습니다. 아래 예시를 누르거나 직접 일을 시켜 보세요.');
+  say('note', '가상 작업 폴더에 예시 파일 4개와 한글 파일 작업 안내서(skills/hwpx.md)가 있습니다. 아래 예시를 누르거나 직접 일을 시켜 보세요.');
 }
 
 // ---------------- 시작 ----------------
 for (const [v, t] of MODELS) { const o = el('option', null, t); o.value = v; $('model').append(o); }
-for (const t of EXAMPLE_TASKS) { const b = el('button', 'ex', t); b.type = 'button'; b.onclick = () => { $('input').value = t; $('input').focus(); }; $('examples').append(b); }
+for (const { k, t } of EXAMPLE_TASKS) { const b = el('button', 'ex'); b.type = 'button'; b.append(el('span', 'ex-k', k), document.createTextNode(t)); b.onclick = () => { $('input').value = t; $('input').focus(); }; $('examples').append(b); }
 $('form').addEventListener('submit', (e) => { e.preventDefault(); const v = $('input').value; $('input').value = ''; run(v); });
 $('input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); } });
 $('stop').onclick = () => { stopFlag = true; if (nextResolve) nextResolve(); };
