@@ -1,0 +1,110 @@
+/* 에이전트는 어떻게 일을 하는가 3편(공공기관 운용 방안). 색은 style.css 토큰만 쓴다. */
+.page-pub .header-inner { max-width: 1280px; }
+@media (max-width: 640px) { .page-pub { --header-h: 56px; } }
+.pub-hero { padding-bottom: 40px; }
+.pub-hero .hero-sub b { color: var(--ink); }
+.pub-wide { max-width: 1200px; }
+
+.k-browser { --k: var(--fg-blue); --kb: var(--bg-blue); }
+.k-server { --k: var(--fg-green); --kb: var(--bg-green); }
+.k-personal { --k: var(--fg-purple); --kb: var(--bg-purple); }
+
+.pub-sec { padding: 56px 0; border-top: 1px solid var(--hair); scroll-margin-top: calc(var(--header-h) + var(--banner-h) + 8px); }
+.pub-h2 { margin: 4px 0 22px; font-size: clamp(21px, 2.8vw, 28px); line-height: 1.35; letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; }
+
+/* 1. 한눈에 보기 */
+.pub-map { display: flex; flex-direction: column; gap: 10px; }
+.pm-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 12px; padding: 14px 18px; border: 1px solid var(--hair2); border-radius: 14px; background: var(--tint); text-align: center; }
+.pm-bar b { font-size: 16px; color: var(--ink); }
+.pm-bar span { font-size: 14px; color: var(--mut); }
+.pm-bottom { background: var(--surf); border-style: dashed; }
+.pm-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pm-col { padding: 18px 20px; border: 1px solid var(--hair); border-top: 4px solid var(--k); border-radius: 16px; background: var(--surf); transition: border-color .15s, background-color .15s; }
+.pm-col.on { border-color: var(--k); background: var(--kb); }
+.pm-who { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--k); }
+.pm-col h3 { margin: 4px 0 2px; font-size: 20px; color: var(--ink); }
+.pm-where { margin: 0 0 10px; font-size: 13.5px; color: var(--mut); }
+.pm-col ul { margin: 0; padding-left: 18px; }
+.pm-col li { margin: 4px 0; font-size: 14.5px; line-height: 1.55; color: var(--body); }
+.pm-tool { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--hair); font-size: 12.5px; line-height: 1.55; color: var(--faint); }
+
+.pub-pick { margin-top: 22px; padding: 18px 20px; border: 1px solid var(--hair); border-radius: 16px; background: var(--surf); }
+.pp-q { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.pp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pp-chip { padding: 7px 12px; border: 1px solid var(--hair); border-left: 3px solid var(--k); border-radius: 10px; background: var(--tint); color: var(--body); font: inherit; font-size: 13.5px; cursor: pointer; transition: border-color .15s, color .15s, background-color .15s; }
+.pp-chip:hover { color: var(--ink); border-color: var(--k); }
+.pp-chip[aria-pressed="true"] { background: var(--kb); color: var(--ink); border-color: var(--k); }
+.pp-ans { margin: 12px 0 0; font-size: 14.5px; line-height: 1.65; color: var(--body); }
+.pp-ans b { color: var(--ink); margin-right: 4px; }
+
+/* 2. 세 부분 */
+.pub-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pub-parts > div { padding: 18px 20px; border: 1px solid var(--hair); border-radius: 16px; background: var(--surf); }
+.pp-n { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--tint2); color: var(--ink); font-size: 13px; font-weight: 700; }
+.pub-parts h3 { margin: 10px 0 6px; font-size: 17px; color: var(--ink); }
+.pub-parts p { margin: 0; font-size: 14.5px; line-height: 1.65; color: var(--body); }
+.pub-parts em { display: block; margin-top: 10px; font-style: normal; font-size: 13px; font-weight: 600; color: var(--fg-gold); }
+
+/* 3. 세 방식 */
+.pub-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.pub-ways article { display: flex; flex-direction: column; padding: 18px 20px; border: 1px solid var(--hair); border-top: 4px solid var(--k); border-radius: 16px; background: var(--surf); }
+.pw-tag { margin: 0; font-size: 13px; font-weight: 700; color: var(--k); }
+.pub-ways h3 { margin: 2px 0 12px; font-size: 19px; color: var(--ink); }
+.pw-stack { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.pw-stack span { padding: 7px 10px; border: 1px solid var(--hair); border-radius: 8px; background: var(--tint); font-size: 12.5px; line-height: 1.45; color: var(--mut); text-align: center; }
+.pw-stack span.on { border-color: var(--k); background: var(--kb); color: var(--ink); font-weight: 600; }
+.pub-ways dl { margin: 0; }
+.pub-ways dt { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--k); }
+.pub-ways dd { margin: 2px 0 0; font-size: 14px; line-height: 1.6; color: var(--body); }
+.pw-case { margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 12.5px; line-height: 1.6; color: var(--faint); }
+.pw-case a { color: var(--accent-hi); }
+.pub-ways .pw-case { margin-top: 14px; }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--hair); border-radius: 14px; background: var(--surf); }
+.pub-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; line-height: 1.55; }
+.pub-table th, .pub-table td { padding: 10px 14px; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; word-break: keep-all; color: var(--body); }
+.pub-table th { background: var(--tint); color: var(--mut); font-size: 12.5px; font-weight: 600; }
+.pub-table td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.pub-table tr:last-child td { border-bottom: 0; }
+
+/* 4. 보안 */
+.pub-sec5 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pub-sec5 > div { padding: 16px 18px; border: 1px solid var(--hair); border-left: 3px solid var(--fg-gold); border-radius: 0 14px 14px 0; background: var(--surf); }
+.pub-sec5 > div:first-child { grid-column: 1 / -1; border-left-color: var(--fg-red); }
+.pub-sec5 h3 { margin: 0 0 6px; font-size: 16px; color: var(--ink); }
+.pub-sec5 p { margin: 0; font-size: 14.5px; line-height: 1.65; color: var(--body); }
+
+/* 5. 도입 순서 */
+.pub-steps { counter-reset: st; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.pub-steps li { counter-increment: st; display: flex; flex-direction: column; padding: 16px; border: 1px solid var(--hair); border-radius: 14px; background: var(--surf); }
+.pub-steps li::before { content: counter(st); display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-bottom: 8px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; }
+.pub-steps b { font-size: 16px; color: var(--ink); }
+.pub-steps span { margin-top: 6px; font-size: 13.5px; line-height: 1.6; color: var(--body); }
+.pub-steps em { margin-top: auto; padding-top: 10px; font-style: normal; font-size: 12.5px; line-height: 1.55; color: var(--fg-green); }
+
+/* 6. 오해 */
+.pub-myths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pub-myths > div { padding: 16px 18px; border: 1px solid var(--hair); border-radius: 14px; background: var(--surf); }
+.m-q { margin: 0; font-size: 15px; font-weight: 600; color: var(--mut); text-decoration: line-through; text-decoration-color: var(--fg-red); }
+.m-a { margin: 8px 0 0; font-size: 14.5px; line-height: 1.65; color: var(--body); }
+
+/* 출처·다음 */
+.pub-srcnote { max-width: 900px; margin: 0 0 20px; padding: 14px 18px; border-left: 3px solid var(--hair2); border-radius: 0 12px 12px 0; background: var(--surf); font-size: 13.5px; line-height: 1.7; color: var(--mut); }
+.pub-srcnote a { color: var(--accent-hi); }
+.pub-next { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 900px; padding-bottom: 40px; }
+.pub-next a { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid var(--hair); border-radius: 14px; background: var(--surf); text-decoration: none; transition: border-color .15s; }
+.pub-next a:hover { border-color: var(--accent); }
+.pub-next small { font-size: 12px; color: var(--accent-hi); font-weight: 600; }
+.pub-next b { font-size: 16px; color: var(--ink); }
+.pub-next span { font-size: 13.5px; color: var(--mut); }
+
+@media (max-width: 1000px) {
+  .pub-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .pm-cols, .pub-parts, .pub-ways { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .pub-sec { padding: 40px 0; }
+  .pub-sec5, .pub-myths, .pub-next, .pub-steps { grid-template-columns: 1fr; }
+}

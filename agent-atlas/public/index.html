@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공공기관 에이전트 운용 방안 - 에이전트는 어떻게 일을 하는가 3 - VibeStack</title>
+  <meta name="description" content="공공기관에서 직원마다 AI 에이전트를 쓰게 하는 현실적인 방법. 서버에 모으기·각자 실행하기·브라우저에서 돌리기 세 방식을 업무별로 섞어 쓰는 구조와 보안·도입 순서를 한 화면에 정리">
+  <meta name="theme-color" content="#000000">
+  <script>try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ko')localStorage.setItem('app_lang',q);if(localStorage.getItem('app_lang')==='en')document.documentElement.lang='en'}catch(e){}</script>
+  <script>try{var t=localStorage.getItem('app_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/style.css?v=4.4.0">
+  <link rel="stylesheet" href="/agent-atlas/public/public.css?v=1">
+  <link rel="stylesheet" href="/agent-atlas/agent-nav.css?v=1">
+  <script src="/agent-atlas/agent-nav.js?v=2" defer></script>
+</head>
+<body class="page-pub">
+  <header class="app-header">
+    <a class="cdsa-banner" href="https://cdsa.kr" target="_blank" rel="noopener">
+      <span class="cb-tag">CDSA</span>
+      <span class="cb-full">한국데이터사이언티스트협회 홈페이지</span><span class="cb-short">한국데이터사이언티스트협회</span>
+      <span class="cb-url">cdsa.kr</span>
+      <span class="cb-go"><span>바로가기</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+    </a>
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="VibeStack 처음으로">
+        <span class="brand-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+        <span class="brand-title">VibeStack</span>
+      </a>
+
+      <nav class="site-switch" aria-label="서비스 선택" data-site-nav="atlas"></nav>
+      <script src="/shared/site-nav.js?v=2" defer></script>
+
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="btn btn-icon btn-secondary" title="테마 변경" aria-label="테마 변경"></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero pub-hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-content">
+        <nav class="agent-nav" data-agent-nav="public"></nav>
+        <h1 class="hero-title">공공기관 에이전트 운용 방안<br><span class="hero-title-accent">1인 1에이전트를 현실적으로 꾸리는 방법</span></h1>
+        <p class="hero-sub">1인 1에이전트는 직원마다 AI 모델을 하나씩 설치하는 것이 아닙니다. 직원마다 <b>자기 권한과 자기 작업 공간을 가진 에이전트</b>를 하나씩 주고, AI 모델은 기관이 하나 두고 함께 쓰는 구조입니다.</p>
+      </div>
+    </section>
+
+    <!-- 1. 한눈에 -->
+    <section class="pub-sec" id="overview">
+      <div class="container pub-wide">
+        <p class="overline-label">1. 한눈에 보기</p>
+        <h2 class="pub-h2">업무 종류에 따라 세 곳에서 나눠 돌리고, 모델과 규칙은 함께 씁니다</h2>
+        <div class="pub-map">
+          <div class="pm-bar pm-top"><b>기관 AI 포털</b><span>통합 로그인 · 사용자 관리 · 업무별 연결</span></div>
+          <div class="pm-cols">
+            <article class="pm-col k-browser" id="col-browser">
+              <p class="pm-who">일반 행정 · 대부분의 직원</p>
+              <h3>브라우저 에이전트</h3>
+              <p class="pm-where">직원 PC의 브라우저 안에서 실행</p>
+              <ul><li>엑셀 집계·표 만들기</li><li>보고서·한글 문서 초안</li><li>회의록 정리, 차트</li></ul>
+              <p class="pm-tool">JavaScript · WASM · 필요하면 Pyodide(브라우저 파이썬)</p>
+            </article>
+            <article class="pm-col k-server" id="col-server">
+              <p class="pm-who">공통 지식·업무 · 전 직원</p>
+              <h3>기관 서버 에이전트</h3>
+              <p class="pm-where">기관 서버 한 곳에서 실행</p>
+              <ul><li>법령·지침 검색해 답하기</li><li>내부 업무 DB·행정시스템 조회</li><li>기관 공통 문서 검색</li></ul>
+              <p class="pm-tool">Open WebUI 같은 포털형 서버 · 승인된 MCP 연결</p>
+            </article>
+            <article class="pm-col k-personal" id="col-personal">
+              <p class="pm-who">고급 자동화 · 일부 담당자</p>
+              <h3>개인 작업 공간 에이전트</h3>
+              <p class="pm-where">직원별로 나눈 컨테이너에서 실행</p>
+              <ul><li>여러 파일 일괄 변환·정리</li><li>업무 프로그램 개발·수정</li><li>명령창이 필요한 복잡한 작업</li></ul>
+              <p class="pm-tool">OpenCode · Pi 같은 에이전트 · Docker로 칸막이</p>
+            </article>
+          </div>
+          <div class="pm-bar pm-bottom"><b>함께 쓰는 바탕</b><span>기관 내부 AI 모델 · 승인된 도구(MCP) 목록 · 통합 기록 · 보안 규칙</span></div>
+        </div>
+
+        <div class="pub-pick">
+          <p class="pp-q">내 업무는 어디에 맞을까요? 업무를 누르면 위 그림에서 해당 칸이 표시됩니다.</p>
+          <div class="pp-chips" id="tasks"></div>
+          <p class="pp-ans" id="taskAns" aria-live="polite">업무를 하나 고르세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 세 부분 -->
+    <section class="pub-sec" id="parts">
+      <div class="container">
+        <p class="overline-label">2. 에이전트를 이루는 세 부분</p>
+        <h2 class="pub-h2">'어디에 무엇을 둘지'는 세 부분으로 나눠 생각합니다</h2>
+        <div class="pub-parts">
+          <div><span class="pp-n">1</span><h3>AI 모델</h3><p>자료를 보고 다음에 무엇을 할지 판단합니다. 직접 파일을 열거나 프로그램을 돌리지는 않습니다.</p><em>기관이 하나 두고 함께 씀</em></div>
+          <div><span class="pp-n">2</span><h3>실행 관리 코드(하네스)</h3><p>모델에게 묻고, 모델이 고른 도구를 허락받아 실행하고, 결과를 다시 보여 주는 과정을 끝날 때까지 되풀이합니다.</p><em>서버 · 개인 공간 · 브라우저 중 선택</em></div>
+          <div><span class="pp-n">3</span><h3>실행 환경</h3><p>실제로 코드가 돌아가고 파일이 만들어지는 곳입니다.</p><em>업무의 위험도에 따라 칸막이 수준을 정함</em></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 세 방식 -->
+    <section class="pub-sec" id="ways">
+      <div class="container pub-wide">
+        <p class="overline-label">3. 세 가지 실행 방식</p>
+        <h2 class="pub-h2">실행 관리 코드를 어디에 두느냐에 따라 세 방식으로 나뉩니다</h2>
+        <div class="pub-ways">
+          <article class="k-server">
+            <p class="pw-tag">A</p>
+            <h3>서버에 모으기</h3>
+            <div class="pw-stack"><span>직원 브라우저 (화면만)</span><span class="on">기관 서버: 실행 관리 · 코드 실행 · 작업 파일</span><span>기관 AI 모델</span></div>
+            <dl>
+              <dt>좋은 점</dt><dd>계정·대화·도구를 한곳에서 관리하고, 업데이트가 한 번에 끝납니다.</dd>
+              <dt>조심할 점</dt><dd>모든 작업 부담이 서버로 몰리고, 직원별 작업 공간을 따로 나눠야 합니다.</dd>
+              <dt>잘 맞는 업무</dt><dd>공통 검색, 표준 업무</dd>
+            </dl>
+            <p class="pw-case">공개 사례: 전북특별자치도 「전북AI」(Open WebUI, vLLM·SGLang, Jupyter·Open Terminal, MCP). 공개 자료 기준 예산 약 3억 원, 기능 99종, 누적 질문 약 48만 건(2026년 10월).</p>
+          </article>
+          <article class="k-personal">
+            <p class="pw-tag">B</p>
+            <h3>각자 실행하기</h3>
+            <div class="pw-stack"><span>직원 화면 (PC 앱 또는 포털)</span><span class="on">직원 PC 또는 개인 컨테이너: 실행 관리 · 명령창 · 개인 파일</span><span>기관 AI 모델</span></div>
+            <dl>
+              <dt>좋은 점</dt><dd>명령창·파이썬까지 쓸 수 있어 복잡한 파일 작업과 개발이 가능합니다.</dd>
+              <dt>조심할 점</dt><dd>누구에게 어떤 공간을 줄지, 위험한 작업은 누가 승인할지, 자원을 얼마나 쓰게 할지 정해야 합니다.</dd>
+              <dt>잘 맞는 업무</dt><dd>개발, 복잡한 파일 작업</dd>
+            </dl>
+            <p class="pw-case">서버 한 대에서 직원별 컨테이너를 여러 개 띄울 수 있어, 직원마다 PC나 GPU를 줄 필요는 없습니다.</p>
+          </article>
+          <article class="k-browser">
+            <p class="pw-tag">C</p>
+            <h3>브라우저에서 돌리기</h3>
+            <div class="pw-stack"><span>직원 브라우저 (화면)</span><span class="on">브라우저 안: 실행 관리 · 문서 처리 · 가상 폴더</span><span>기관 AI 모델</span></div>
+            <dl>
+              <dt>좋은 점</dt><dd>설치가 없고, 문서 처리 부담이 직원 PC로 나뉩니다. 기관은 내부 웹서버에 페이지만 올리면 됩니다.</dd>
+              <dt>조심할 점</dt><dd>명령창은 쓸 수 없고, 브라우저용 라이브러리가 되는 범위 안에서만 일합니다. 오래된 브라우저는 확인이 필요합니다.</dd>
+              <dt>잘 맞는 업무</dt><dd>파일 분석, 문서 작성, 시각화</dd>
+            </dl>
+            <p class="pw-case">VibeStack <a href="/agent-lab/">브라우저 에이전트 실습</a>에서 CSV 집계, 엑셀·한글(HWPX) 만들기를 자체 시험했습니다. 기관 운영 검증은 아직입니다.</p>
+          </article>
+        </div>
+        <div class="table-scroll">
+          <table class="pub-table">
+            <thead><tr><th>비교</th><th>A. 서버에 모으기</th><th>B. 각자 실행하기</th><th>C. 브라우저에서 돌리기</th></tr></thead>
+            <tbody>
+              <tr><td>실행 관리 코드 위치</td><td>기관 서버</td><td>PC 또는 개인 컨테이너</td><td>직원 브라우저</td></tr>
+              <tr><td>명령창 실행</td><td>서버 기능으로 가능</td><td>가능</td><td>불가</td></tr>
+              <tr><td>엑셀·한글 만들기</td><td>서버의 라이브러리</td><td>설치된 프로그램</td><td>브라우저용 라이브러리 범위 안</td></tr>
+              <tr><td>작업 부담</td><td>기관 서버에 집중</td><td>PC로 나뉘거나 서버에 집중</td><td>직원 PC로 나뉨</td></tr>
+              <tr><td>설치·업데이트</td><td>서버에서 한 번에</td><td>PC 배포 또는 서버 이미지 관리</td><td>내부 웹페이지 배포</td></tr>
+              <tr><td>직원 간 칸막이</td><td>따로 구성해야 함</td><td>계정·컨테이너로</td><td>브라우저 경계 + 앱 보안</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 공통 보안 -->
+    <section class="pub-sec" id="security">
+      <div class="container">
+        <p class="overline-label">4. 어떤 방식이든 꼭 챙길 것</p>
+        <h2 class="pub-h2">에이전트가 할 수 있는 일이 늘어도, 문서를 볼 권한이 저절로 늘지는 않습니다</h2>
+        <div class="pub-sec5">
+          <div><h3>문서 접근 · DRM</h3><p>문서가 문서보안(DRM)으로 잠겨 있으면 어떤 방식의 에이전트도 읽지 못합니다. 허락된 열람 경로와 업무 권한을 먼저 정하고, 허락 없는 해제나 우회는 하지 않습니다.</p></div>
+          <div><h3>도구 실행 권한</h3><p>꼭 필요한 도구만 목록에 올립니다. 파일 저장·코드 실행 같은 위험한 작업은 사람이 승인하고, 화면 승인 버튼에만 맡기지 않고 서버에서도 한 번 더 확인합니다.</p></div>
+          <div><h3>작업 공간 분리</h3><p>서버 방식은 직원별 컨테이너로, 브라우저 방식은 실행 범위와 데이터 접근 규칙으로 나눕니다. 컨테이너도 완전한 칸막이는 아니므로 관리자 권한·넓은 폴더 연결은 피합니다.</p></div>
+          <div><h3>프로그램 출처</h3><p>라이브러리·스킬·MCP는 승인한 것만 버전을 고정해 기관 내부에 올려 두고 씁니다. 외부 인터넷(CDN)에서 바로 불러오지 않습니다.</p></div>
+          <div><h3>데이터 · 기록</h3><p>내부 AI 모델을 쓰고, 모델에는 필요한 내용만 보냅니다. 기록은 한곳에 모아 보관하고, 원본 문서의 보안 등급을 결과물에도 붙입니다.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 도입 순서 -->
+    <section class="pub-sec" id="steps">
+      <div class="container">
+        <p class="overline-label">5. 도입 순서</p>
+        <h2 class="pub-h2">작게 시험하고, 통과 기준을 넘으면 넓힙니다</h2>
+        <ol class="pub-steps">
+          <li><b>업무 검증</b><span>민감하지 않은 예시 CSV·엑셀·한글 파일로 같은 일을 시켜 봅니다.</span><em>통과 기준: 숫자가 맞고, 한글 프로그램에서 열리고 고칠 수 있음</em></li>
+          <li><b>폐쇄망 검증</b><span>외부 인터넷 없이 내부 웹서버·내부 모델만으로 동작하게 배포합니다.</span><em>통과 기준: 내부망만으로 동작, 기관 PC의 브라우저 버전에서 확인</em></li>
+          <li><b>보안 검증</b><span>다른 직원 파일 접근, AI가 만든 코드, 네트워크, DRM을 점검합니다.</span><em>통과 기준: 허락 밖의 접근이 막히고 기록이 남음</em></li>
+          <li><b>부하 검증</b><span>같은 모델로 여러 직원이 동시에 작업할 때를 시험합니다.</span><em>통과 기준: 기관이 정한 처리량·응답 시간·실패율 충족</em></li>
+          <li><b>확대 운영</b><span>업무별 스킬(작업 안내서)을 배포·관리하고 고급 작업 공간을 추가합니다.</span><em>통과 기준: 운영 책임, 지원 인력, 전체 비용 확정</em></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 6. 오해 -->
+    <section class="pub-sec" id="myths">
+      <div class="container">
+        <p class="overline-label">6. 자주 하는 오해</p>
+        <h2 class="pub-h2">이렇게 생각하기 쉽지만 사실과 다릅니다</h2>
+        <div class="pub-myths">
+          <div><p class="m-q">직원마다 GPU나 고성능 PC가 있어야 한다</p><p class="m-a">아닙니다. AI 모델은 기관 서버 한 곳에서 함께 씁니다. 개인 작업 공간도 서버 한 대에 여러 개 띄울 수 있습니다.</p></div>
+          <div><p class="m-q">브라우저 방식이면 서버가 필요 없다</p><p class="m-a">아닙니다. 문서 처리는 PC로 나뉘지만 AI 모델, 로그인, 내부 시스템 연결, 기록 보관은 여전히 기관 서버에 있습니다.</p></div>
+          <div><p class="m-q">명령창까지 다루는 에이전트라야 진짜 에이전트다</p><p class="m-a">아닙니다. 일반 문서 업무는 브라우저로 충분할 수 있고, 명령창이 필요한 일만 분리된 공간에서 처리하면 됩니다.</p></div>
+          <div><p class="m-q">컨테이너에 넣으면 완벽하게 격리된다</p><p class="m-a">아닙니다. 컨테이너는 서버 운영체제의 핵심 부분을 함께 씁니다. 위험한 코드라면 가상 머신처럼 더 강한 분리도 비교해 봅니다.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 출처 -->
+    <section class="pub-sec pub-src" id="source">
+      <div class="container">
+        <p class="pub-srcnote">이 페이지는 CDSA 기술정책 연구노트 「전북 Open WebUI 빌더 하네스 구축 사례로 본 공공부문 1인 1에이전트의 기술적 대안」(신성진, 2026. 12. 5.)을 쉽게 다시 정리한 것입니다. 전북AI 내용은 공개 자료(<a href="https://www.oss.kr/pages/11/4701" target="_blank" rel="noopener">오픈소스 포털 사례</a>)를 바탕으로 했고, 직원별 칸막이 정책·DRM 지원 범위·기관 실제 성능은 확인되지 않았습니다. 세 방식을 섞어 쓰는 구조는 설계 제안이며 특정 기관의 확정 계획이 아닙니다.</p>
+        <div class="pub-next">
+          <a href="/agent-atlas/sandbox/"><small>2편</small><b>샌드박스·도커·컨테이너</b><span>개인 작업 공간을 칸막이로 나누는 방법</span></a>
+          <a href="/agent-lab/"><small>실습</small><b>브라우저 에이전트</b><span>C 방식을 직접 시켜 보기</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/agent-atlas/public/public.js?v=1"></script>
+</body>
+</html>

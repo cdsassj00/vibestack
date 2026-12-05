@@ -113,3 +113,7 @@ pre, .panel pre, .inspect-drawer pre, .engine-card pre { background: var(--v-cod
 #slideCanvas .vs-scope { flex: none; }
 @media (max-width: 850px) { .vs-scope { flex-wrap: wrap; padding: 8px 10px; } .vs-scope-label { width: 100%; } }
 .vs-next { color: var(--v-accent-hi) !important; }
+/* 헤더 버튼 줄 안의 페이지 묶음 탭 줄 */
+header .agent-nav { margin-right: 8px; vertical-align: middle; }
+header .agent-nav .an-label { display: none; }
+#slideCanvas header .agent-nav a { padding: 5px 10px; font-size: 12.5px; }
