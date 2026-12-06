@@ -117,3 +117,9 @@ pre, .panel pre, .inspect-drawer pre, .engine-card pre { background: var(--v-cod
 header .agent-nav { margin-right: 8px; vertical-align: middle; }
 header .agent-nav .an-label { display: none; }
 #slideCanvas header .agent-nav a { padding: 5px 10px; font-size: 12.5px; }
+
+/* 오른쪽 설명 칸: 단계 설명문 */
+#explain p, #slideCanvas #explain p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.75; color: var(--v-ink, inherit); word-break: keep-all; }
+#explain p:last-child, #slideCanvas #explain p:last-child { margin-bottom: 0; }
+.vs-explain-panel h3 { margin-bottom: 10px; }
+.engine-caption #engines { display: inline; }
