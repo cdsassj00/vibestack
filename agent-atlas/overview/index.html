@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM에서 AI에이전트로의 확장 - VibeStack</title>
+<meta name="description" content="LLM 하나에서 시작해 생각·검색, 실행환경·스킬, MCP·커넥터, 하네스까지 한 장에 한 부분씩 쌓아 가며 AI 에이전트의 전체 구조를 보여 주는 개괄 강의안">
+<link rel="stylesheet" href="/agent-atlas/agent-nav.css?v=1">
+<script src="/agent-atlas/agent-nav.js?v=3" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--mint:#5FE0B7;--pink:#FF4F9A;--coral:#FF7A59;--red:#FF5A5F;--lt:#F4F4F6;--ls:#B9BBC6;--dim:#8C8E99}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:Paperlogy,Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--lt);word-break:keep-all}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;
+  background:linear-gradient(180deg,#222228 0%,#030303 100%);overflow:hidden;user-select:none;cursor:pointer}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease}
+.slide.on{opacity:1;visibility:visible}
+/* 단계 장 머리 */
+.step .head{position:absolute;left:44px;top:22px;right:150px;display:flex;gap:18px;align-items:flex-start}
+.step .num{flex:none;min-width:52px;height:52px;padding:0 10px;border-radius:26px;background:var(--acc);color:#0E0F14;
+  font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.step h2{font-size:30px;font-weight:700;line-height:1.25;letter-spacing:-.5px;white-space:nowrap}
+.step h2 b{color:var(--acc);font-weight:800}
+.step p{font-size:15.5px;line-height:1.5;color:var(--ls);font-weight:400;white-space:nowrap}
+.step p:first-of-type{margin-top:6px}
+.step p b{color:var(--lt);font-weight:700}
+.go{display:inline-block;color:var(--pink);font-weight:800;margin-right:10px}
+.brand{position:absolute;right:44px;top:30px;font-size:20px;font-weight:800;opacity:0;transition:opacity .4s}
+.brand i{color:var(--pink);font-style:normal}
+#stage.dia-on .brand{opacity:1}
+/* 도식 */
+.dia{position:absolute;left:0;top:132px;width:1280px;height:588px;opacity:0;transition:opacity .45s}
+#stage.dia-on .dia{opacity:1}
+.part{opacity:0;transition:opacity .6s ease, filter .6s ease}
+.part.old{opacity:1;filter:saturate(.45) brightness(.55)}
+.part.full{opacity:1}
+.part.new{opacity:1;filter:drop-shadow(0 0 7px var(--acc));animation:fadein .9s ease both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+/* 표지 · 마무리 */
+.cover,.closing{padding:0 96px}
+.kicker{margin-top:150px;font-size:18px;font-weight:600;color:var(--mint);letter-spacing:1px}
+.cover h1{margin-top:18px;font-size:64px;font-weight:800;line-height:1.2;letter-spacing:-1.5px}
+.cover h1 em,.closing h1 em{font-style:normal;color:var(--pink)}
+.cover .sub{margin-top:22px;font-size:22px;color:var(--ls);font-weight:400}
+.cover .chips{margin-top:56px;display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.cover .chips span{padding:9px 18px;border:1.5px solid var(--mint);border-radius:22px;color:var(--lt);font-size:17px;font-weight:600;background:#0E2A24}
+.cover .chips span:nth-of-type(3),.cover .chips span:nth-of-type(4){border-color:var(--coral);background:#2A1712}
+.cover .chips span:nth-of-type(5){border-color:var(--pink);background:#2A1220}
+.cover .chips i{font-style:normal;color:var(--dim);font-size:18px}
+.cover .by{position:absolute;left:96px;bottom:64px;font-size:18px;color:var(--dim);font-weight:500}
+.cover::after{content:"";position:absolute;right:-120px;top:120px;width:480px;height:480px;border-radius:50%;
+  background:radial-gradient(circle,rgba(95,224,183,.22),rgba(95,224,183,0) 70%);pointer-events:none}
+.closing .kicker{margin-top:84px;color:var(--pink)}
+.closing h1{margin-top:12px;font-size:48px;font-weight:800;letter-spacing:-1px}
+.closing .cols{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.closing .col{border:1.5px solid var(--c);border-radius:16px;padding:22px 24px;background:rgba(255,255,255,.03)}
+.closing .col h3{font-size:22px;font-weight:800;color:var(--c);margin-bottom:12px}
+.closing .col p{font-size:17px;line-height:1.75;color:var(--ls)}
+.closing .note{margin-top:26px;font-size:17px;color:var(--ls)}
+.closing .note b{color:var(--lt)}
+.gobar{position:absolute;left:96px;right:96px;bottom:60px;height:66px;border:1px solid rgba(255,255,255,.12);border-radius:14px;
+  background:rgba(20,22,26,.85);display:flex;align-items:center;padding:0 26px;font-size:24px}
+.gobar b{color:var(--pink);font-weight:800}
+#pg{position:absolute;right:30px;bottom:16px;font-size:13px;color:var(--dim);font-weight:500;letter-spacing:.5px}
+#pg.top{bottom:auto;top:82px;right:44px}
+#bar{position:absolute;left:0;top:0;height:3px;background:var(--pink);transition:width .4s}
+/* VibeStack 위 줄 (원본 강의안 디자인은 그대로 두고 이 줄만 추가) */
+#vsbar{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:6px 14px;background:#000;border-bottom:1px solid rgba(255,255,255,.10);
+  font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--v-tint:#1c1c1e;--v-tint2:#2c2c2e;--v-ink:#f5f5f7;--v-body:#d1d1d6;--v-mut:#a1a1a6;--v-accent:#0a84ff;--v-fg-blue:#64d2ff}
+#vsbar .vs-home{flex:none;display:inline-flex;align-items:center;gap:6px;color:#f5f5f7;font-size:14px;font-weight:700;text-decoration:none}
+#vsbar .vs-home svg{flex:none}
+#vsbar .agent-nav{flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}
+#vsbar .agent-nav::-webkit-scrollbar{display:none}
+#vsbar .vs-hint{margin-left:auto;flex:none;font-size:12px;color:#8C8E99}
+@media (max-width:760px){#vsbar .vs-home span,#vsbar .vs-hint,#vsbar .agent-nav .an-label{display:none}#vsbar .agent-nav{border-radius:999px}}
+</style>
+  <!-- og:start -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VibeStack">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="LLM에서 AI에이전트로의 확장 - VibeStack">
+  <meta property="og:description" content="LLM 하나에서 시작해 생각·검색, 실행환경·스킬, MCP·커넥터, 하네스까지 한 장에 한 부분씩 쌓아 가며 AI 에이전트의 전체 구조를 보여 주는 개괄 강의안">
+  <meta property="og:url" content="https://ag-firebase-board-2026.web.app/agent-atlas/overview/">
+  <meta property="og:image" content="https://ag-firebase-board-2026.web.app/og/agent-atlas-overview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="LLM에서 AI에이전트로의 확장">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LLM에서 AI에이전트로의 확장 - VibeStack">
+  <meta name="twitter:description" content="LLM 하나에서 시작해 생각·검색, 실행환경·스킬, MCP·커넥터, 하네스까지 한 장에 한 부분씩 쌓아 가며 AI 에이전트의 전체 구조를 보여 주는 개괄 강의안">
+  <meta name="twitter:image" content="https://ag-firebase-board-2026.web.app/og/agent-atlas-overview.jpg">
+  <!-- og:end -->
+</head>
+<body>
+<div id="vsbar"><a class="vs-home" href="/" title="VibeStack 처음으로"><svg width="14" height="14" viewBox="0 0 24 24" fill="#0a84ff" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>VibeStack</span></a><nav class="agent-nav" data-agent-nav="overview"></nav><span class="vs-hint">화면을 누르거나 → 키로 넘깁니다</span></div>
+<div id="stage">
+<section class="slide cover" data-step="0">
+  <div class="kicker">AI 교육 · 강의안</div>
+  <h1>LLM에서 <em>AI에이전트</em>로의 확장</h1>
+  <p class="sub">가운데 LLM 원 하나에서 시작해, 한 장에 한 부분씩 쌓아 갑니다.</p>
+  <div class="chips"><span>LLM</span><i>→</i><span>생각 · 검색</span><i>→</i><span>실행환경 · 스킬</span><i>→</i><span>MCP · 커넥터</span><i>→</i><span>하네스</span></div>
+  <div class="by">신성진</div>
+</section>
+<section class="slide step" data-step="1" style="--acc:#5FE0B7">
+  <div class="head"><div class="num">01</div><div class="txt"><h2>시작은 <b>LLM</b> 하나, 글을 잘 읽고 잘 씁니다</h2><p><b>LLM</b> = 단어 150~200조 개(추정)의 조합 공식. 글을 잘 읽고, 잘 쓰고, 번역한다.</p><p>처음엔 가운데 이 원 하나, API로 묻고 답하는 채팅이 전부였다.</p></div></div>
+</section>
+<section class="slide step" data-step="2" style="--acc:#5FE0B7">
+  <div class="head"><div class="num">02</div><div class="txt"><h2>이미지·음성·영상도 <b>숫자</b>가 됩니다</h2><p>이미지·음성·영상도 <b>숫자</b>로 바꿀 수 있다.</p><p>그래서 글을 넘어 <b>멀티모달</b>이 열린다.</p></div></div>
+</section>
+<section class="slide step" data-step="3" style="--acc:#5FE0B7">
+  <div class="head"><div class="num">03</div><div class="txt"><h2>드나드는 문, <b>컨텍스트 윈도우</b>가 넓어졌습니다</h2><p>처음엔 거짓말을 잘하고 문이 좁았다. 원(LLM)이 커진 게 아니라, 드나드는 <b>문</b>이 넓어졌다.</p><p>자료를 찾아 이 문 안에 넣어 주는 RAG는 <b>맥락 주입</b>이다. 아직 에이전트는 아니다.</p></div></div>
+</section>
+<section class="slide step" data-step="4" style="--acc:#5FE0B7">
+  <div class="head"><div class="num">04</div><div class="txt"><h2>바로 답하지 않고, 먼저 <b>계획</b>을 세웁니다</h2><p><b>생각(reasoning) 모델</b>: 바로 대답하지 않고 <b>계획</b>을 세운다.</p><p>LLM 바로 바깥, 안쪽 점선 원이 생각 · 계획 단계다.</p></div></div>
+</section>
+<section class="slide step" data-step="5" style="--acc:#5FE0B7">
+  <div class="head"><div class="num">05</div><div class="txt"><h2>혼자 답하지 않고, <b>웹 검색</b>으로 넓힙니다</h2><p>혼자 대답하지 않는다. <b>웹 검색</b>으로 사실 정보를 넓힌다.</p></div></div>
+</section>
+<section class="slide step" data-step="6" style="--acc:#5FE0B7">
+  <div class="head"><div class="num">06</div><div class="txt"><h2><b>컴퓨터</b>가 생겼습니다: 클라우드 실행환경</h2><p>브라우저로 외부 <b>클라우드 컴퓨터</b>가 실행환경이 된다.</p><p>그 안의 운영체제, 파일 · 폴더, 파이썬, 브라우저, 엑셀, 파워포인트를 LLM이 쓴다. 잇는 띠가 <b>하네스</b>다.</p></div></div>
+</section>
+<section class="slide step" data-step="7" style="--acc:#FF7A59">
+  <div class="head"><div class="num">07</div><div class="txt"><h2><b>스킬</b>로 일을 더 잘합니다</h2><p><b>스킬</b>로 일을 더 잘한다. 내가 만들어도, 남이 만든 것을 써도 된다.</p><p>스킬은 실행환경 안에 두고, LLM과 양쪽으로 오간다.</p></div></div>
+</section>
+<section class="slide step" data-step="8" style="--acc:#FF7A59">
+  <div class="head"><div class="num">08</div><div class="txt"><h2><b>스킬 + 커넥터 = 플러그인</b></h2><p>외부 프로그램을 잇는 <b>MCP · 커넥터</b>, 스킬만큼 중요하다.</p><p>회사 ERP · DB, 공공데이터포털, 노션, 구글드라이브 같은 바깥 프로그램을 API/CLI로 함께 쓴다.</p></div></div>
+</section>
+<section class="slide step" data-step="9" style="--acc:#FF5A5F">
+  <div class="head"><div class="num">09</div><div class="txt"><h2>LLM만 빌려(<b>API</b>) <b>내 PC</b>에 붙입니다</h2><p>1인당 클라우드보다 <b>내 PC</b>가 낫다. LLM만 빌려(<b>API</b>) 내 PC에 붙인다.</p><p>LLM과 내 PC는 <b>API · 브라우저</b>로 통신한다. 한 사람에 한 에이전트.</p></div></div>
+</section>
+<section class="slide step" data-step="10" style="--acc:#FF5A5F">
+  <div class="head"><div class="num">10</div><div class="txt"><h2>내 PC도 같은 <b>MCP</b>를 공유합니다</h2><p>내 PC도 같은 <b>MCP</b>를 공유한다.</p><p>클라우드에 있는 것은 <b>내 PC에도</b> 있다.</p></div></div>
+</section>
+<section class="slide step" data-step="11" style="--acc:#FF4F9A">
+  <div class="head"><div class="num">11</div><div class="txt"><h2><b>하네스</b>로 로컬과 클라우드를 직접 잇습니다</h2><p><b>하네스</b> = LLM이 실행환경에서 잘하게 만드는 것.</p><p>양쪽 하네스로 로컬과 클라우드를 <b>원격</b>으로 오간다.</p></div></div>
+</section>
+<section class="slide step" data-step="12" style="--acc:#FF4F9A">
+  <div class="head"><div class="num">12</div><div class="txt"><h2>결국 <b>하네스만 있으면 됩니다</b></h2><p>하네스 도구는 많다(<b>에이전틱 AI</b>). Cursor, Claude Code, Codex, Antigravity 모두 하네스다.</p><p>결국 <b>하네스만 있으면 된다</b>.</p></div></div>
+</section>
+<section class="slide step" data-step="13" style="--acc:#FF4F9A">
+  <div class="head"><div class="num">GO</div><div class="txt"><h2><span class='go'>GO</span> 이제 <b>안티그래비티</b>로 직접 해 봅니다</h2><p>LLM 하나에서 시작해 생각 · 검색 · 실행환경 · 스킬 · 커넥터 · 하네스까지 모두 쌓았다.</p><p>이 그림 그대로, 이제 <b>안티그래비티</b>로 직접 해 봅니다.</p></div></div>
+</section>
+<section class="slide closing" data-step="0" style="--acc:#FF4F9A">
+  <div class="kicker">정리</div>
+  <h1>결국 <em>하네스</em>만 있으면 된다</h1>
+  <div class="cols">
+    <div class="col" style="--c:#5FE0B7"><h3>LLM이 넓어졌다</h3><p>생성형AI · 멀티모달<br>컨텍스트 윈도우(넓은 문)<br>생각 · 계획 · 웹 검색</p></div>
+    <div class="col" style="--c:#FF7A59"><h3>일하는 자리가 생겼다</h3><p>클라우드 컴퓨터(실행환경)<br>스킬 + 커넥터 = 플러그인<br>공용 MCP · 커넥터</p></div>
+    <div class="col" style="--c:#FF5A5F"><h3>하네스로 잇는다</h3><p>LLM만 빌려(API) 내 PC에<br>로컬 ↔ 클라우드 직접 연결<br>하네스 도구(에이전틱 AI)</p></div>
+  </div>
+  <p class="note">RAG는 문 안에 자료를 넣어 주는 <b>맥락 주입</b>입니다. 에이전트와는 다릅니다.</p>
+  <div class="gobar"><span><span class="go">GO</span> 이제 <b>안티그래비티</b>로 직접 해 봅니다</span></div>
+</section>
+<div class="brand">AI에이전트<i>.</i></div>
+<svg class="dia" viewBox="0 2 1280 588" xmlns="http://www.w3.org/2000/svg" font-family="Paperlogy, Pretendard, sans-serif">
+<defs><radialGradient id="glow"><stop offset="0" stop-color="#5FE0B7" stop-opacity=".22"/><stop offset="1" stop-color="#5FE0B7" stop-opacity="0"/></radialGradient>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5FE0B7"/></marker>
+<marker id="sm" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#5FE0B7"/></marker>
+<marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF7A59"/></marker>
+<marker id="sc" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#FF7A59"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF5A5F"/></marker>
+<marker id="sr" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#FF5A5F"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4C8DFF"/></marker>
+<marker id="sb" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#4C8DFF"/></marker>
+<marker id="al" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B9BBC6"/></marker>
+<marker id="sl" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#B9BBC6"/></marker>
+</defs>
+<g class="part" data-part="glow">
+<circle cx="640" cy="239" r="150" fill="url(#glow)" />
+</g>
+<g class="part" data-part="s06b">
+<rect x="410" y="214" width="190" height="70" rx="0" fill="#8C8E99" fill-opacity="0.45" />
+<text x="418" y="226" font-size="15.33" fill="#F4F4F6" font-weight="700" text-anchor="start" dominant-baseline="central" >하네스</text>
+</g>
+<g class="part" data-part="s11">
+<rect x="410" y="422" width="190" height="36" rx="0" fill="#8C8E99" fill-opacity="0.45" />
+<rect x="680" y="422" width="190" height="36" rx="0" fill="#8C8E99" fill-opacity="0.45" />
+<text x="503" y="440" font-size="14.67" fill="#F4F4F6" font-weight="700" text-anchor="middle" dominant-baseline="central" >하네스로 직접 연결</text>
+<text x="777" y="440" font-size="14.67" fill="#F4F4F6" font-weight="700" text-anchor="middle" dominant-baseline="central" >하네스로 직접 연결</text>
+<circle cx="640" cy="440" r="44" fill="#3A1418" stroke="#FF5A5F" stroke-width="2.5" />
+<text x="640" y="441" font-size="26.67" fill="#F4F4F6" font-weight="800" text-anchor="middle" dominant-baseline="central" >LLM</text>
+<text x="640" y="495" font-size="14.00" fill="#B9BBC6" font-weight="600" text-anchor="middle" dominant-baseline="central" >로컬 ↔ 클라우드</text>
+<rect x="676" y="390" width="28" height="22" rx="11" fill="#FF5A5F" />
+<text x="690" y="401.5" font-size="12.67" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >11</text>
+</g>
+<g class="part" data-part="s01">
+<circle cx="640" cy="239" r="54" fill="#0E2A24" stroke="#5FE0B7" stroke-width="2.5" />
+<text x="640" y="230" font-size="29.33" fill="#F4F4F6" font-weight="800" text-anchor="middle" dominant-baseline="central" >LLM</text>
+<text x="640" y="254" font-size="15.33" fill="#5FE0B7" font-weight="700" text-anchor="middle" dominant-baseline="central" >생성형AI</text>
+<text x="640" y="357" font-size="14.67" fill="#B9BBC6" font-weight="500" text-anchor="middle" dominant-baseline="central" >글을 잘 읽고, 잘 씁니다. 번역</text>
+<rect x="629" y="263" width="22" height="22" rx="11" fill="#5FE0B7" />
+<text x="640" y="274.5" font-size="13.33" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >1</text>
+</g>
+<g class="part" data-part="door_n">
+<path d="M700.16,224.00 A62,62 0 0 1 700.16,254.00 L692.40,252.06 A54,54 0 0 0 692.40,225.94 Z" fill="#5FE0B7"/>
+</g>
+<g class="part" data-part="s02">
+<circle cx="640" cy="239" r="92" fill="none" stroke="#B9BBC6" stroke-width="1.5" />
+<rect x="549.946" y="293.054" width="50" height="22" rx="11" fill="#2A2B33" stroke="#B9BBC6" stroke-width="1" />
+<text x="574.946" y="304.554" font-size="13.33" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >이미지</text>
+<rect x="615" y="320" width="50" height="22" rx="11" fill="#2A2B33" stroke="#B9BBC6" stroke-width="1" />
+<text x="640" y="331.5" font-size="13.33" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >음성</text>
+<rect x="680.054" y="293.054" width="50" height="22" rx="11" fill="#2A2B33" stroke="#B9BBC6" stroke-width="1" />
+<text x="705.054" y="304.554" font-size="13.33" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >영상</text>
+<rect x="532" y="315" width="22" height="22" rx="11" fill="#5FE0B7" />
+<text x="543" y="326.5" font-size="13.33" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >2</text>
+</g>
+<g class="part" data-part="s03">
+<path d="M695.16,192.72 A72,72 0 0 1 695.16,285.28 L681.37,273.71 A54,54 0 0 0 681.37,204.29 Z" fill="#5FE0B7"/>
+<line x1="764" y1="225" x2="738" y2="225" stroke="#5FE0B7" stroke-width="1.75" marker-end="url(#am)" />
+<line x1="738" y1="249" x2="764" y2="249" stroke="#5FE0B7" stroke-width="1.75" marker-end="url(#am)" />
+<rect x="734" y="311" width="104" height="22" rx="11" fill="#0E2A24" stroke="#5FE0B7" stroke-width="1" />
+<text x="786" y="322.5" font-size="13.33" fill="#5FE0B7" font-weight="700" text-anchor="middle" dominant-baseline="central" >컨텍스트 윈도우</text>
+<rect x="842" y="311" width="22" height="22" rx="11" fill="#5FE0B7" />
+<text x="853" y="322.5" font-size="13.33" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >3</text>
+</g>
+<g class="part" data-part="s04">
+<circle cx="640" cy="239" r="76" fill="none" stroke="#5FE0B7" stroke-width="1.5" stroke-dasharray="2 3"/>
+<rect x="602" y="152" width="76" height="22" rx="11" fill="#0E2A24" stroke="#5FE0B7" stroke-width="1" />
+<text x="640" y="163.5" font-size="13.33" fill="#5FE0B7" font-weight="700" text-anchor="middle" dominant-baseline="central" >생각 · 계획</text>
+<rect x="578" y="152" width="22" height="22" rx="11" fill="#5FE0B7" />
+<text x="589" y="163.5" font-size="13.33" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >4</text>
+</g>
+<g class="part" data-part="s05">
+<rect x="588" y="106" width="104" height="30" rx="15" fill="#1A1B22" stroke="#B9BBC6" stroke-width="1.25" />
+<text x="640" y="121.5" font-size="17.33" fill="#F4F4F6" font-weight="700" text-anchor="middle" dominant-baseline="central" >웹 검색</text>
+<line x1="640" y1="136" x2="640" y2="147" stroke="#B9BBC6" stroke-width="1.25" />
+<rect x="576" y="102" width="22" height="22" rx="11" fill="#5FE0B7" />
+<text x="587" y="113.5" font-size="13.33" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >5</text>
+</g>
+<g class="part" data-part="s06">
+<rect x="180" y="130" width="230" height="375" rx="11.5" fill="#15161C" stroke="#5FE0B7" stroke-width="2" />
+<text x="295" y="150" font-size="21.33" fill="#5FE0B7" font-weight="800" text-anchor="middle" dominant-baseline="central" >클라우드컴퓨터</text>
+<text x="295" y="171" font-size="12.67" fill="#8C8E99" font-weight="400" text-anchor="middle" dominant-baseline="central" >외부 실행환경</text>
+<rect x="192" y="184" width="206" height="30" rx="4.5" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="295" y="199.5" font-size="15.33" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >운영체제(윈도우)</text>
+<rect x="192" y="222" width="206" height="54" rx="8.1" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="295" y="249.5" font-size="22.67" fill="#B9BBC6" font-weight="800" text-anchor="middle" dominant-baseline="central" >스킬</text>
+<rect x="192" y="284" width="206" height="30" rx="4.5" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="295" y="299.5" font-size="15.33" fill="#F4F4F6" font-weight="500" text-anchor="middle" dominant-baseline="central" >파일 · 폴더</text>
+<rect x="192" y="321" width="206" height="30" rx="4.5" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="295" y="336.5" font-size="15.33" fill="#F4F4F6" font-weight="500" text-anchor="middle" dominant-baseline="central" >파이썬프로그램</text>
+<rect x="192" y="358" width="206" height="30" rx="4.5" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="295" y="373.5" font-size="15.33" fill="#F4F4F6" font-weight="500" text-anchor="middle" dominant-baseline="central" >브라우저</text>
+<rect x="192" y="395" width="206" height="30" rx="4.5" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="295" y="410.5" font-size="15.33" fill="#F4F4F6" font-weight="500" text-anchor="middle" dominant-baseline="central" >엑셀프로그램</text>
+<rect x="192" y="432" width="206" height="30" rx="4.5" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="295" y="447.5" font-size="15.33" fill="#F4F4F6" font-weight="500" text-anchor="middle" dominant-baseline="central" >파워포인트프로그램</text>
+<rect x="269" y="477" width="30" height="16" rx="8" fill="none" stroke="#5FE0B7" stroke-width="2" />
+<rect x="291" y="477" width="30" height="16" rx="8" fill="none" stroke="#5FE0B7" stroke-width="2" />
+<rect x="172" y="120" width="22" height="22" rx="11" fill="#5FE0B7" />
+<text x="183" y="131.5" font-size="13.33" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >6</text>
+</g>
+<g class="part" data-part="s07">
+<rect x="192" y="222" width="206" height="54" rx="8.1" fill="#FF7A59" />
+<text x="295" y="241" font-size="24.00" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >스킬</text>
+<text x="295" y="262" font-size="12.67" fill="#0E0F14" font-weight="600" text-anchor="middle" dominant-baseline="central" >내가 만들기 · 남의 것 쓰기</text>
+<line x1="412" y1="249" x2="584" y2="249" stroke="#FF7A59" stroke-width="2" marker-end="url(#ac)" marker-start="url(#sc)" />
+<rect x="184" y="214" width="22" height="22" rx="11" fill="#FF7A59" />
+<text x="195" y="225.5" font-size="13.33" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >7</text>
+</g>
+<g class="part" data-part="s08">
+<rect x="236" y="8" width="808" height="82" rx="11.48" fill="#2A1712" stroke="#FF7A59" stroke-width="2.5" />
+<rect x="242" y="14" width="94" height="70" rx="10.5" fill="#FF7A59" />
+<text x="289" y="38" font-size="13.33" fill="#0E0F14" font-weight="700" text-anchor="middle" dominant-baseline="central" >공용</text>
+<text x="289" y="58" font-size="16.00" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >MCP·커넥터</text>
+<line x1="940" y1="20" x2="940" y2="78" stroke="#6A4038" stroke-width="1"/>
+<text x="990" y="49" font-size="14.67" fill="#FF7A59" font-weight="800" text-anchor="middle" dominant-baseline="central" >API/CLI</text>
+<rect x="352.5" y="19" width="115" height="24" rx="7.2" fill="#9E2F3C" stroke="#5FE0B7" stroke-width="1" />
+<text x="410" y="31.5" font-size="12.00" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >에어컨 · 프로젝터</text>
+<rect x="473.5" y="19" width="103" height="24" rx="7.2" fill="#9E2F3C" stroke="#5FE0B7" stroke-width="1" />
+<text x="525" y="31.5" font-size="12.00" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >회사의 ERP · GW</text>
+<rect x="582.5" y="19" width="129" height="24" rx="7.2" fill="#9E2F3C" stroke="#5FE0B7" stroke-width="1" />
+<text x="647" y="31.5" font-size="12.00" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >회사의 데이터베이스</text>
+<rect x="717.5" y="19" width="102" height="24" rx="7.2" fill="#9E2F3C" stroke="#5FE0B7" stroke-width="1" />
+<text x="768.5" y="31.5" font-size="12.00" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >공공데이터포털</text>
+<rect x="825.5" y="19" width="102" height="24" rx="7.2" fill="#9E2F3C" stroke="#5FE0B7" stroke-width="1" />
+<text x="876.5" y="31.5" font-size="12.00" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >KOTRA 홈페이지</text>
+<rect x="341.5" y="50" width="165" height="24" rx="7.2" fill="#9E2F3C" stroke="#5FE0B7" stroke-width="1" />
+<text x="424" y="62.5" font-size="12.00" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >캔바 · 미리캔버스 · 포토샵</text>
+<rect x="512.5" y="50" width="42" height="24" rx="7.2" fill="#9E2F3C" stroke="#5FE0B7" stroke-width="1" />
+<text x="533.5" y="62.5" font-size="12.00" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >노션</text>
+<rect x="560.5" y="50" width="151" height="24" rx="7.2" fill="#9E2F3C" stroke="#5FE0B7" stroke-width="1" />
+<text x="636" y="62.5" font-size="12.00" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >구글드라이브 · 구글시트</text>
+<rect x="717.5" y="50" width="151" height="24" rx="7.2" fill="#9E2F3C" stroke="#5FE0B7" stroke-width="1" />
+<text x="793" y="62.5" font-size="12.00" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >검색엔진(검색프로그램)</text>
+<text x="874.5" y="62.5" font-size="11.33" fill="#8C8E99" font-weight="500" text-anchor="start" dominant-baseline="central" >EXA, Tavily</text>
+<line x1="300" y1="130" x2="300" y2="92" stroke="#5FE0B7" stroke-width="2.5" marker-end="url(#am)" />
+<rect x="308" y="98" width="22" height="22" rx="11" fill="#FF7A59" />
+<text x="319" y="109.5" font-size="13.33" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >8</text>
+</g>
+<g class="part" data-part="s09">
+<rect x="870" y="130" width="230" height="375" rx="11.5" fill="#15161C" stroke="#FF5A5F" stroke-width="2" />
+<text x="985" y="150" font-size="21.33" fill="#FF5A5F" font-weight="800" text-anchor="middle" dominant-baseline="central" >컴퓨터</text>
+<text x="985" y="171" font-size="12.67" fill="#8C8E99" font-weight="400" text-anchor="middle" dominant-baseline="central" >내 PC</text>
+<rect x="882" y="184" width="206" height="30" rx="4.5" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="985" y="199.5" font-size="15.33" fill="#F4F4F6" font-weight="600" text-anchor="middle" dominant-baseline="central" >운영체제(윈도우)</text>
+<rect x="882" y="222" width="206" height="54" rx="8.1" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="985" y="249.5" font-size="22.67" fill="#B9BBC6" font-weight="800" text-anchor="middle" dominant-baseline="central" >스킬</text>
+<rect x="882" y="284" width="206" height="30" rx="4.5" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="985" y="299.5" font-size="15.33" fill="#F4F4F6" font-weight="500" text-anchor="middle" dominant-baseline="central" >파일 · 폴더</text>
+<rect x="882" y="321" width="206" height="30" rx="4.5" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="985" y="336.5" font-size="15.33" fill="#F4F4F6" font-weight="500" text-anchor="middle" dominant-baseline="central" >파이썬프로그램</text>
+<rect x="882" y="358" width="206" height="30" rx="4.5" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="985" y="373.5" font-size="15.33" fill="#F4F4F6" font-weight="500" text-anchor="middle" dominant-baseline="central" >브라우저</text>
+<rect x="882" y="395" width="206" height="30" rx="4.5" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="985" y="410.5" font-size="15.33" fill="#F4F4F6" font-weight="500" text-anchor="middle" dominant-baseline="central" >엑셀프로그램</text>
+<rect x="882" y="432" width="206" height="30" rx="4.5" fill="#1A1B22" stroke="#4A4C57" stroke-width="1" />
+<text x="985" y="447.5" font-size="15.33" fill="#F4F4F6" font-weight="500" text-anchor="middle" dominant-baseline="central" >파워포인트프로그램</text>
+<rect x="959" y="477" width="30" height="16" rx="8" fill="none" stroke="#FF5A5F" stroke-width="2" />
+<rect x="981" y="477" width="30" height="16" rx="8" fill="none" stroke="#FF5A5F" stroke-width="2" />
+<rect x="1086" y="120" width="22" height="22" rx="11" fill="#FF5A5F" />
+<text x="1097" y="131.5" font-size="13.33" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >9</text>
+<rect x="882" y="222" width="206" height="54" rx="8.1" fill="#FF7A59" />
+<text x="985" y="241" font-size="24.00" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >스킬</text>
+<text x="985" y="262" font-size="12.67" fill="#0E0F14" font-weight="600" text-anchor="middle" dominant-baseline="central" >내가 만들기 · 남의 것 쓰기</text>
+<rect x="852" y="214" width="18" height="70" rx="0" fill="#4C8DFF" />
+<text x="861" y="249" font-size="12.67" fill="#F4F4F6" font-weight="700" text-anchor="middle" dominant-baseline="central" writing-mode="vertical-rl" letter-spacing="-1">브라우저</text>
+<line x1="764" y1="249" x2="850" y2="249" stroke="#4C8DFF" stroke-width="2.5" marker-end="url(#ab)" />
+<rect x="778" y="237" width="44" height="24" rx="12" fill="#22232B" stroke="#4C8DFF" stroke-width="1.25" />
+<text x="800" y="249.5" font-size="14.00" fill="#F4F4F6" font-weight="800" text-anchor="middle" dominant-baseline="central" >API</text>
+<text x="850" y="274" font-size="13.33" fill="#4C8DFF" font-weight="700" text-anchor="end" dominant-baseline="central" >브라우저로 통신</text>
+</g>
+<g class="part" data-part="s10">
+<line x1="980" y1="130" x2="980" y2="92" stroke="#FF5A5F" stroke-width="2.5" marker-end="url(#ar)" />
+<rect x="950" y="98" width="28" height="22" rx="11" fill="#FF5A5F" />
+<text x="964" y="109.5" font-size="12.67" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >10</text>
+</g>
+<g class="part" data-part="s12">
+<text x="42" y="551" font-size="13.33" fill="#F4F4F6" font-weight="800" text-anchor="start" dominant-baseline="central" >하네스 도구</text>
+<text x="42" y="569" font-size="13.33" fill="#F4F4F6" font-weight="800" text-anchor="start" dominant-baseline="central" >(에이전틱 AI)</text>
+<text x="150" y="552" font-size="14.00" fill="#B9BBC6" font-weight="500" text-anchor="start" dominant-baseline="central" >①  Cursor · Windsurf · Cline · OpenCode · OpenHands · Hermes · OpenClaw · Trae · Goose · Kimi · Kilo · JetBrains · GitHub Copilot</text>
+<text x="150" y="574" font-size="14.00" fill="#B9BBC6" font-weight="500" text-anchor="start" dominant-baseline="central" >②  ChatGPT(Codex) · ChatGPT 데스크톱 앱 · Claude(Claude Code) · Claude 데스크톱 앱 · Google Antigravity · Grok(Grok Build)</text>
+<rect x="14" y="542" width="28" height="22" rx="11" fill="#FF4F9A" />
+<text x="28" y="553.5" font-size="12.67" fill="#0E0F14" font-weight="800" text-anchor="middle" dominant-baseline="central" >12</text>
+</g>
+</svg>
+<div id="bar"></div>
+<div id="pg"></div>
+</div>
+<script>
+(function(){
+  var PARTS={"glow": [1, 99], "s01": [1, 99], "door_n": [1, 2], "s02": [2, 99], "s03": [3, 99], "s04": [4, 99], "s05": [5, 99], "s06": [6, 99], "s06b": [6, 99], "s07": [7, 99], "s08": [8, 99], "s09": [9, 99], "s10": [10, 99], "s11": [11, 99], "s12": [12, 99]}, TOTAL=15;
+  var stage=document.getElementById('stage'), slides=[].slice.call(document.querySelectorAll('.slide'));
+  var parts=[].slice.call(document.querySelectorAll('.part')), pg=document.getElementById('pg'), bar=document.getElementById('bar');
+  var cur=0;
+  function fit(){var bh=(document.getElementById('vsbar')||{}).offsetHeight||0,ah=innerHeight-bh,s=Math.min(innerWidth/1280,ah/720);
+    stage.style.top=(bh+ah/2)+'px';
+    stage.style.transform='translate('+(-640*s)+'px,'+(-360*s)+'px) scale('+s+')';}
+  function show(i){
+    cur=Math.max(0,Math.min(slides.length-1,i));
+    slides.forEach(function(el,j){el.classList.toggle('on',j===cur);});
+    var st=+slides[cur].dataset.step, acc=slides[cur].style.getPropertyValue('--acc')||'#5FE0B7';
+    stage.classList.toggle('dia-on',st>0); stage.style.setProperty('--acc',acc);
+    parts.forEach(function(p){
+      var r=PARTS[p.dataset.part]; p.classList.remove('old','new','full');
+      if(!r||st<r[0]||st>r[1]) return;
+      if(st===13||p.dataset.part==='glow') p.classList.add('full');
+      else if(st===r[0]) p.classList.add('new'); else p.classList.add('old');
+    });
+    pg.textContent=String(cur+1).padStart(2,'0')+' / '+String(TOTAL).padStart(2,'0');
+    pg.classList.toggle('top',st>0);
+    bar.style.width=((cur+1)/TOTAL*100)+'%';
+    if(location.hash!=='#'+(cur+1)) history.replaceState(null,'','#'+(cur+1));
+  }
+  addEventListener('keydown',function(e){
+    if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();show(cur+1);}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();show(cur-1);}
+    else if(e.key==='Home')show(0); else if(e.key==='End')show(slides.length-1);
+  });
+  stage.addEventListener('click',function(e){show(e.shiftKey?cur-1:cur+1);});
+  stage.addEventListener('contextmenu',function(e){e.preventDefault();show(cur-1);});
+  var tx=null;addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+  addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)show(d<0?cur+1:cur-1);tx=null;});
+  addEventListener('resize',fit); fit(); setTimeout(fit,300); if(document.fonts)document.fonts.ready.then(fit);
+  var h=parseInt(location.hash.slice(1),10); show(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
