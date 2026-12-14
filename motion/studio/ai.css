@@ -1,0 +1,39 @@
+#director{border:1px solid #ff754778;color:var(--accent);margin-right:6px}
+.vs-home{display:flex;color:#eee;align-items:center;text-decoration:none;margin-right:12px;gap:6px;font-size:13px;border-right:1px solid var(--line);padding-right:13px}
+#modal.ai{width:min(640px,95vw)}
+#modal.ai #content{padding:18px 22px}
+.ai label,.ai legend{display:block;font-size:14px;font-weight:620;margin-bottom:8px}
+.ai select,.ai input,.ai textarea{margin-top:6px;font-weight:400}
+.ai #content textarea{min-height:90px;height:12vh;resize:vertical;line-height:1.5}
+.ai #content .row{margin:0;align-items:flex-start;gap:12px}
+.ai #content .row select{max-width:100%}
+.ai #content .row label{min-width:145px}
+.ai #content .row button{margin-block:4px}
+.ai #content .row button.fit{flex:none}
+.ai #content small{font-size:13px;line-height:1.55;margin:5px 0 11px;word-break:keep-all}
+.ai #content .btnLink{padding:7px;border-radius:4px;display:inline-flex;justify-content:center;border:1px solid #50525a;min-width:130px;white-space:nowrap}
+.ai .providerBox{border-block:1px solid var(--line);margin:8px 0 14px;padding:13px 0 4px}
+.ai #content .row .primary{min-width:140px}
+.ai input[type=password]{background:var(--input);padding:7px 9px;height:36px;border:1px solid #41434a;width:100%}
+.ai #result:not(:empty){font-size:14px;line-height:1.55;margin:8px 0;border-top:1px solid var(--line);padding:14px 0 7px}
+.ai #hint{color:#ffac8c;font-size:13px;white-space:pre-line}
+.ai #hint:not(:empty){margin-block:9px}
+.ai #answerBox{margin-top:10px}
+.ai #result ol{padding-left:23px;margin:8px 0}
+.ai #result li{margin:4px 0}
+.ai #content button{min-height:38px}
+.ai #content #copyPrompt{flex-basis:100%}
+.ai #content #link,.ai #content #unlink{margin-bottom:14px}
+.ai #content #result{overflow-wrap:anywhere}
+.ai #content #chat a{min-width:115px}
+@media(max-width:550px){
+ .ai #content #chat a{min-height:42px}
+ .ai #content #apiBox label{flex-basis:100%;margin-bottom:4px}
+ .ai #content #scope,.ai #content #provider{font-size:14px}
+}
+.ai #content button:disabled{opacity:.6}
+#project{max-width:41%}
+@media(max-width:1170px){header{gap:8px}nav{gap:0}nav button{padding-inline:6px}#brand strong{font-size:16px}.vs-home span{display:none}.vs-home{margin-right:4px;padding-right:6px}}
+@media(max-width:1000px){#studio{display:none}#brand strong{margin-left:5px}}
+@media(max-width:550px){#director svg{display:none}#director{padding:0 6px;font-size:13px;margin:0}#brand strong{font-size:14px}#brand i{display:none}#modal.ai #content{padding:14px}.ai #content .row{gap:6px}.ai #content .row label{min-width:120px}#project{max-width:39%}.ai #content input,.ai #content textarea,.ai #content select{font-size:16px}.vs-home{margin-right:0}.ai #content .row button{min-height:42px}}
+@media(max-width:379px){#brand strong{font-size:0}#brand strong:after{content:"모션";font-size:14px}#brand .vs-home{padding-right:4px}#brand strong{margin-left:0}}

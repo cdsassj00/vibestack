@@ -7,10 +7,12 @@
 import { handleMcp } from './mcp.js';
 import { handleAi } from './ai.js';
 import { handleAgent } from './agent.js';
+import { handleMotion } from './motion.js';
 
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+    if (pathname === '/motion-plan') return handleMotion(request, env);
     if (pathname === '/mcp' || pathname === '/mcp/') return handleMcp(request, env);
     if (pathname === '/ai' || pathname === '/ai/') return handleAi(request, env);
     if (pathname === '/agent' || pathname === '/agent/') return handleAgent(request, env);

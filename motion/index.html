@@ -515,6 +515,7 @@ function listView(){
     <h1>모션·영상 능력 사전</h1>
     <p class="desc">설치 없이 브라우저로 움직이고, 그리고, 소리 내고, 읽어 주고, 녹화하는 ${D.length}가지 능력을 ${Object.keys(CATS).length}개 분류로 정리했습니다. 능력마다 해결하는 문제, 쓰는 기술, 의존도, 자주 막히는 곳, 연결되는 영상 유형, 코딩 에이전트에게 줄 프롬프트를 담았습니다.</p>
     <p class="motto">카메라 없이도, 편집 프로그램 없이도, HTML 한 장이 영상이 됩니다.</p>
+      <a class="btn" href="/motion/studio/" style="background:var(--accent);color:white;margin:0 0 14px">AI 모션 스튜디오 열기 →</a>
     <div class="facts"><span class="chip num">능력 ${D.length}개</span><span class="chip c-gold num">바로 체험 ${LIVE}개</span><span class="chip num">분류 ${Object.keys(CATS).length}개</span></div>
     <label class="search">${ICON.search}<input id="q" type="search" placeholder="찾기: 자막, 녹화, 3D, 도장, 나레이션" aria-label="능력 찾기" value="${esc(F.q)}"><span class="chip mono">/</span></label>
   </div>
