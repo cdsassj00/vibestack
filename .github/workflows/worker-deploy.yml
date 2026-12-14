@@ -20,6 +20,7 @@ on:
       - 'tests/mcp-worker.test.mjs'
       - 'tests/ai-worker.test.mjs'
       - 'tests/agent-worker.test.mjs'
+      - 'tests/motion-worker.test.mjs'
       - '.github/workflows/worker-deploy.yml'
   workflow_dispatch:
 
@@ -36,11 +37,12 @@ jobs:
         with:
           node-version: 22
 
-      - name: Worker 검사 (/mcp 도구, /ai 중계)
+      - name: Worker 검사 (/mcp, /ai, /agent, /motion-plan)
         run: |
           node tests/mcp-worker.test.mjs
           node tests/ai-worker.test.mjs
           node tests/agent-worker.test.mjs
+          node tests/motion-worker.test.mjs
 
       - name: Secret 미설정 안내
         if: env.HAS_TOKEN != 'true'
