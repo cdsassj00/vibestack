@@ -4,6 +4,7 @@
   --v-ink: #f5f5f7; --v-body: #d1d1d6; --v-mut: #98989d; --v-faint: #6e6e73;
   --v-accent: #0a84ff; --v-accent-hi: #409cff; --v-fg-blue: #64b5ff; --v-bg-blue: rgba(10, 132, 255, 0.16);
   --v-code: #000000; --v-shadow: none;
+  --v-gold: #ffd60a; --v-bg-gold: rgba(255, 214, 10, 0.12);
   --ink: var(--v-ink); --muted: var(--v-mut); --line: var(--v-hair); --paper: var(--v-paper); --accent: var(--v-accent-hi);
   color-scheme: dark;
 }
@@ -11,6 +12,7 @@
   --v-paper: #f5f5f7; --v-surf: #ffffff; --v-tint: #f2f2f7; --v-tint2: #e5e5ea; --v-hair: #d2d2d7; --v-hair2: #c7c7cc;
   --v-ink: #1d1d1f; --v-body: #424245; --v-mut: #6e6e73; --v-faint: #86868b;
   --v-accent: #0071e3; --v-accent-hi: #0066cc; --v-fg-blue: #0066cc; --v-bg-blue: rgba(10, 132, 255, 0.12);
+  --v-gold: #b07d00; --v-bg-gold: rgba(255, 204, 0, 0.14);
   --v-code: #f5f5f7; --v-shadow: 0 1px 3px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.04);
   color-scheme: light;
 }
@@ -153,3 +155,25 @@ header .agent-nav .an-label { display: none; }
   #vs-node .vn-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #vs-node .vn-cols { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* OpenCode와 Open WebUI 차이 표시 */
+.node.d-add rect:first-child { stroke: var(--v-gold); stroke-width: 1.6; }
+.node.d-add:not(.active) rect:first-child { fill: var(--v-bg-gold); }
+.node.d-chg rect:first-child { stroke: var(--v-accent-hi); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.node.d-only rect:first-child { stroke: var(--v-faint); stroke-width: 1.4; stroke-dasharray: 3 3; }
+.node rect.dbadge { fill: var(--v-paper); stroke-width: 1; stroke-dasharray: none; }
+.node.d-add rect.dbadge { stroke: var(--v-gold); }
+.node.d-chg rect.dbadge { stroke: var(--v-accent-hi); }
+.node.d-only rect.dbadge { stroke: var(--v-faint); }
+.node .dbadge-t { font-size: 9px; font-weight: 600; }
+.node.d-add .dbadge-t { fill: var(--v-gold); }
+.node.d-chg .dbadge-t { fill: var(--v-accent-hi); }
+.node.d-only .dbadge-t { fill: var(--v-mut); }
+#vsDiff { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+#vsDiff span { display: inline-flex; align-items: center; gap: 6px; }
+#vsDiff .dk { display: inline-block; width: 16px; height: 10px; border-radius: 3px; border: 1.5px solid var(--v-hair2); }
+#vsDiff .dk.d-add { border-color: var(--v-gold); background: var(--v-bg-gold); }
+#vsDiff .dk.d-chg { border-style: dashed; border-color: var(--v-accent-hi); }
+#vsDiff .dk.d-only { border-style: dashed; border-color: var(--v-faint); }
+#vsDiffBtn { padding: 3px 10px; border: 1px solid var(--v-hair); border-radius: 999px; background: var(--v-tint); color: var(--v-ink); font: inherit; font-size: 12px; cursor: pointer; }
+#vsDiffBtn:hover { border-color: var(--v-accent); }
