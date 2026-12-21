@@ -29,7 +29,8 @@ nav{height:100%;gap:12px}nav button,.tabs button{height:100%;border-radius:0;bor
 nav .on,.tabs .on{border-color:var(--accent);color:var(--fg)}
 .actions{margin-left:auto;gap:4px}#store{margin:0 6px}
 .grow{flex:1}
-main{display:grid;grid-template-columns:clamp(222px,18.5%,308px) minmax(0,1fr) clamp(290px,22.5%,380px);height:calc(100dvh - 64px)}
+main{display:grid;grid-template-columns:clamp(222px,18.5%,308px) minmax(0,1fr) clamp(290px,22.5%,380px);height:calc(100dvh - 64px - var(--bh))}
+body{--bh:30px}.cdsa-banner{display:flex;align-items:center;justify-content:center;gap:8px;height:var(--bh);padding:0 12px;background:linear-gradient(90deg,#a87b12 0%,#e9be4a 30%,#ffd96a 50%,#e9be4a 70%,#a87b12 100%);color:#1a1405;font-size:13px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-decoration:none}.cdsa-banner:hover{background:linear-gradient(90deg,#b88a1c 0%,#f2c957 30%,#ffe285 50%,#f2c957 70%,#b88a1c 100%);color:#1a1405}.cdsa-banner .cb-tag{padding:2px 8px;border-radius:999px;background:rgba(26,20,5,.88);color:#ffd96a;font-size:11px;font-weight:700;letter-spacing:.02em}.cdsa-banner .cb-url{font-weight:700}.cdsa-banner .cb-go{display:inline-flex;align-items:center;gap:2px;font-weight:500;opacity:.8}.cdsa-banner .cb-go svg{width:12px;height:12px}.cdsa-banner .cb-short{display:none}@media(max-width:640px){body{--bh:28px}.cdsa-banner{font-size:12px;gap:6px}.cdsa-banner .cb-full{display:none}.cdsa-banner .cb-short{display:inline}}@media(max-width:380px){.cdsa-banner .cb-url{display:none}}
 aside{display:flex;flex-direction:column;background:var(--surface);overflow:hidden}
 #left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line)}
 .bar,.tabs{padding:0 16px;min-height:54px;gap:4px}
@@ -127,7 +128,7 @@ body{--top:54px;--preview:clamp(235px,calc(56.25vw + 86px),48dvh)}
 header{height:var(--top)}nav,#pen{display:none}
 #brand strong{font-size:16px}#brand i{width:4px;height:18px}
 #store,#export{font-size:13px;margin:0;padding:0 8px;min-width:40px}
-main{height:calc(100dvh - var(--top) - 55px);display:grid;grid-template-columns:100%;grid-template-rows:var(--preview) minmax(0,1fr)}
+main{height:calc(100dvh - var(--top) - 55px - var(--bh));display:grid;grid-template-columns:100%;grid-template-rows:var(--preview) minmax(0,1fr)}
 #desk{display:contents}
 #view{grid-row:1;min-height:0}#view .bar,#transport{min-height:43px;height:43px}
 #view .bar{gap:0}#stage{margin:0}#project{font-size:14px;max-width:40%}
@@ -171,6 +172,7 @@ button{min-height:40px}#strip{padding-top:8px}#clips{height:91px}
   <meta name="twitter:image" content="https://ag-firebase-board-2026.web.app/og/motion-studio.jpg">
   <!-- og:end --></head>
 <body>
+<a class="cdsa-banner" href="https://cdsa.kr" target="_blank" rel="noopener"><span class="cb-tag">CDSA</span><span class="cb-full">한국데이터사이언티스트협회 홈페이지</span><span class="cb-short">한국데이터사이언티스트협회</span><span class="cb-url">cdsa.kr</span><span class="cb-go"><span>바로가기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a>
 <header>
 <div id="brand"><a class="vs-home" href="/" title="VibeStack 처음으로" aria-label="VibeStack 처음으로"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>VibeStack</span></a><i></i><i></i><i></i><strong>모션 스튜디오</strong></div>
 <nav><button id="studio" class="on" data-i="SlidersHorizontal">시뮬레이터</button><button id="atlas" data-i="BookOpen">백과사전</button><button id="lib" data-i="Library">라이브러리</button></nav>
@@ -2614,9 +2616,9 @@ function webm(){
  try{
  record=new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:6500000})
  record.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
- record.onstop=()=>{stop();stream.getTracks().forEach(t=>t.stop());record=null;document.querySelector('main').inert=false;document.querySelector('header').inert=false;document.querySelector('footer').inert=false;$('notice').onclick=null;if(chunks.length)download('webm',new Blob(chunks,{type:'video/webm'}));message('녹화를 종료했습니다.')}
+ record.onstop=()=>{stop();stream.getTracks().forEach(t=>t.stop());record=null;document.querySelector('main').inert=false;document.querySelector('header').inert=false;document.querySelector('.cdsa-banner').inert=false;document.querySelector('footer').inert=false;$('notice').onclick=null;if(chunks.length)download('webm',new Blob(chunks,{type:'video/webm'}));message('녹화를 종료했습니다.')}
  close();setSolo(false);if(compare)$('compare').click();rate=1;$('speed').value='1';jump(0);record.start();run()
- for(let el of $$('header,main,footer'))el.inert=true
+ for(let el of $$('.cdsa-banner,header,main,footer'))el.inert=true
  clearTimeout(message.id);$('notice').hidden=false;$('notice').textContent='실시간 녹화 중 · 여기를 누르거나 Esc로 종료';$('notice').onclick=()=>record?.stop()
  }catch{record=null;stream.getTracks().forEach(t=>t.stop());$('status').textContent='이 브라우저에서는 WebM을 녹화할 수 없습니다.'}
 }
