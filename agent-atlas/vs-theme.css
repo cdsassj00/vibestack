@@ -5,6 +5,7 @@
   --v-accent: #0a84ff; --v-accent-hi: #409cff; --v-fg-blue: #64b5ff; --v-bg-blue: rgba(10, 132, 255, 0.16);
   --v-code: #000000; --v-shadow: none;
   --v-gold: #ffd60a; --v-bg-gold: rgba(255, 214, 10, 0.12);
+  --v-green: #4cd964; --v-bg-green: rgba(48, 209, 88, 0.14);
   --ink: var(--v-ink); --muted: var(--v-mut); --line: var(--v-hair); --paper: var(--v-paper); --accent: var(--v-accent-hi);
   color-scheme: dark;
 }
@@ -13,6 +14,7 @@
   --v-ink: #1d1d1f; --v-body: #424245; --v-mut: #6e6e73; --v-faint: #86868b;
   --v-accent: #0071e3; --v-accent-hi: #0066cc; --v-fg-blue: #0066cc; --v-bg-blue: rgba(10, 132, 255, 0.12);
   --v-gold: #b07d00; --v-bg-gold: rgba(255, 204, 0, 0.14);
+  --v-green: #1f7a35; --v-bg-green: rgba(48, 209, 88, 0.14);
   --v-code: #f5f5f7; --v-shadow: 0 1px 3px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.04);
   color-scheme: light;
 }
@@ -159,6 +161,10 @@ header .agent-nav .an-label { display: none; }
 /* OpenCode와 Open WebUI 차이 표시 */
 .node.d-add rect:first-child { stroke: var(--v-gold); stroke-width: 1.6; }
 .node.d-add:not(.active) rect:first-child { fill: var(--v-bg-gold); }
+.node.d-own rect:first-child { stroke: var(--v-green); stroke-width: 1.8; }
+.node.d-own:not(.active) rect:first-child { fill: var(--v-bg-green); }
+.node.d-own rect.dbadge { stroke: var(--v-green); }
+.node.d-own .dbadge-t { fill: var(--v-green); }
 .node.d-chg rect:first-child { stroke: var(--v-accent-hi); stroke-width: 1.5; stroke-dasharray: 5 3; }
 .node.d-only rect:first-child { stroke: var(--v-faint); stroke-width: 1.4; stroke-dasharray: 3 3; }
 .node rect.dbadge { fill: var(--v-paper); stroke-width: 1; stroke-dasharray: none; }
@@ -173,6 +179,7 @@ header .agent-nav .an-label { display: none; }
 #vsDiff span { display: inline-flex; align-items: center; gap: 6px; }
 #vsDiff .dk { display: inline-block; width: 16px; height: 10px; border-radius: 3px; border: 1.5px solid var(--v-hair2); }
 #vsDiff .dk.d-add { border-color: var(--v-gold); background: var(--v-bg-gold); }
+#vsDiff .dk.d-own { border-color: var(--v-green); background: var(--v-bg-green); }
 #vsDiff .dk.d-chg { border-style: dashed; border-color: var(--v-accent-hi); }
 #vsDiff .dk.d-only { border-style: dashed; border-color: var(--v-faint); }
 #vsDiffBtn { padding: 3px 10px; border: 1px solid var(--v-hair); border-radius: 999px; background: var(--v-tint); color: var(--v-ink); font: inherit; font-size: 12px; cursor: pointer; }
