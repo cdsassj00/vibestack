@@ -65,7 +65,7 @@ window.WEB_CASE = {
     ['w_mcp', 442, 510, 194, 54, '법령 MCP', 'korean-law-mcp', '법제처 국가법령정보 API를 AI가 쓰도록 연결하는 MCP 서버입니다. 전북이 수정 사항을 기여했습니다.'],
     ['w_jup', 648, 510, 194, 54, '코드 실행', 'Jupyter 샌드박스', '큰 엑셀 표를 계산하고 그래프를 그리는 파이썬 실행 공간입니다.'],
     ['w_docgen', 854, 510, 194, 54, '문서 생성기 jbdoc', 'HWP·PPT·엑셀 · 자체 개발', '도 표준 서식에 맞춘 한글 보고서·보도자료·공문, PPT, 엑셀을 만듭니다.'],
-    ['w_img', 1060, 510, 194, 54, '이미지·영상 생성', 'Qwen-Image · TRELLIS.2', '이미지 생성·편집, 사진 한 장으로 3D 모델을 만듭니다. 이번 업무에는 쓰지 않습니다.'],
+    ['w_term', 1060, 510, 194, 54, '전북 터미널', 'Open Terminal 0.14.0', '코드 실행과 파일 작업을 하는 별도 실행 공간입니다. Jupyter 샌드박스와 함께 씁니다.'],
 
     ['w_infra', 24, 598, 1232, 34, 'Docker 컨테이너 · nginx · AMD MI300X 8장(1,536GB) GPU 서버 · 행정망 안에서 처리 · 모니터링·자동 점검', 'Infrastructure (자체 구축 + 선택형 외부 연결)', '모든 요청은 행정망 안에서 처리하고, 외부 상용 모델은 선택할 때만 연결합니다.']
   ],
@@ -73,9 +73,9 @@ window.WEB_CASE = {
     ['w_ui', 'w_nginx'], ['w_app', 'w_nginx'], ['w_nginx', 'w_api'], ['w_api', 'w_auth'], ['w_api', 'w_db'], ['w_api', 'w_redis'], ['w_db', 'w_stm'],
     ['w_gpts', 'w_ctx'], ['w_kb', 'w_extract'], ['w_plug', 'w_filter'], ['w_plug', 'w_docgen'],
     ['w_stm', 'w_filter'], ['w_filter', 'w_route'], ['w_route', 'w_ctx'], ['w_rag', 'w_ctx'], ['w_ctx', 'w_loop'], ['w_loop', 'w_main'], ['w_loop', 'w_task'], ['w_route', 'w_ext'],
-    ['w_main', 'w_parse'], ['w_parse', 'w_loop'], ['w_parse', 'w_cite'], ['w_cite', 'w_stream'], ['w_stream', 'w_redis'], ['w_api', 'w_dash'], ['w_inject', 'w_img'],
+    ['w_main', 'w_parse'], ['w_parse', 'w_loop'], ['w_parse', 'w_cite'], ['w_cite', 'w_stream'], ['w_stream', 'w_redis'], ['w_api', 'w_dash'],
     ['w_upl', 'w_extract'], ['w_extract', 'w_ocr'], ['w_ocr', 'w_embed'], ['w_embed', 'w_vec'], ['w_rag', 'w_vec'], ['w_vec', 'w_rerank'], ['w_rag', 'w_graph'],
-    ['w_parse', 'w_web'], ['w_parse', 'w_papi'], ['w_parse', 'w_mcp'], ['w_mcp', 'w_papi'], ['w_parse', 'w_jup'], ['w_parse', 'w_docgen'], ['w_parse', 'w_img']
+    ['w_parse', 'w_web'], ['w_parse', 'w_papi'], ['w_parse', 'w_mcp'], ['w_mcp', 'w_papi'], ['w_parse', 'w_jup'], ['w_parse', 'w_docgen'], ['w_parse', 'w_term']
   ],
   base: [['w_ui', 'w_nginx'], ['w_nginx', 'w_api'], ['w_filter', 'w_route'], ['w_ctx', 'w_loop'], ['w_loop', 'w_main'], ['w_main', 'w_parse'], ['w_embed', 'w_vec']],
   scopes: {
@@ -89,7 +89,7 @@ window.WEB_CASE = {
     w_filter: 'own', w_route: 'own', w_ctx: 'chg', w_rag: 'add', w_cite: 'add', w_upl: 'add', w_inject: 'own', w_dash: 'add',
     w_main: 'own', w_task: 'add', w_ext: 'add',
     w_extract: 'add', w_ocr: 'add', w_embed: 'add', w_vec: 'add', w_rerank: 'add', w_graph: 'add',
-    w_papi: 'add', w_jup: 'chg', w_docgen: 'own', w_img: 'add', w_infra: 'chg'
+    w_papi: 'add', w_jup: 'chg', w_docgen: 'own', w_term: 'chg', w_infra: 'chg'
   },
   codeDiff: {
     ui: 'chg', session: 'chg', db: 'chg', config: 'chg', rules: 'chg', skill: 'chg', custom: 'chg', perm: 'chg', ltm: 'chg',
@@ -130,7 +130,7 @@ window.WEB_CASE = {
     "올린 파일과 업무편람에서 질문과 관련된 조각을 벡터 검색으로 찾고, BGE-Reranker로 질문에 맞는 순서로 다시 줄 세웁니다.\n상위 조각만 문서명·쪽 같은 출처와 함께 컨텍스트에 넣습니다. 회의록·언론보도처럼 인물·사건 관계가 중요한 자료는 GraphRAG(Neo4j)로도 찾습니다.",
     "대화 제목 만들기, 도구 고르기, 이미지 인식 같은 보조 작업은 별도의 작은 태스크 모델이 맡습니다.\n큰 메인 모델은 본 작업에만 쓰므로, 같은 GPU로 더 많은 요청을 처리할 수 있습니다.",
     "맞춤형 AI 지시문, 찾은 근거 조각과 출처, 쓸 수 있는 도구 목록, 대화 기록을 묶어 메인 모델에 보냅니다.\n메인 모델은 청내 GPU 서버(AMD MI300X 8장)에서 vLLM으로 직접 돌리며, 지금은 GLM-5.3입니다. 호출 이름을 'MainModel'로 고정하고 뒤의 모델만 바꾸는 구조라, 1년 사이 모델을 여러 번 바꿔도 화면과 도구는 그대로였습니다.",
-    "메인 모델이 예산 엑셀을 계산하려면 코드가 필요하다고 보고, 코드 실행 도구를 고릅니다.\n코드는 Jupyter 샌드박스에서 돌아가 사업별 합계와 증감률, 그래프를 만듭니다. OpenCode는 내 PC 명령창에서 파이썬을 돌리지만, 전북AI는 서버의 정해진 실행 공간에서만 돌립니다.",
+    "메인 모델이 예산 엑셀을 계산하려면 코드가 필요하다고 보고, 코드 실행 도구를 고릅니다.\n코드는 Jupyter 샌드박스(execute_code)에서 돌아가 사업별 합계와 증감률, 그래프를 만듭니다.\n전북은 코드 실행·파일 작업용으로 Open Terminal(전북 터미널)도 함께 둡니다. OpenCode는 내 PC 명령창에서 파이썬을 돌리지만, 전북AI는 서버의 정해진 실행 공간에서만 돌립니다.",
     "계산한 표와 그래프가 도구 결과로 대화에 붙고, 메인 모델을 다시 부릅니다.\n'도구 요청 → 실행 → 결과를 붙여 다시 호출'하는 반복은 Open WebUI가 맡습니다.",
     "정책과제의 근거가 되는 법령을 확인하려고 메인 모델이 법령 MCP를 부릅니다. 법령 MCP는 법제처 국가법령정보 API에 물어 관련 조문과 시행일을 돌려줍니다.\n전북은 공공 API 20개(법제처, 한국은행, 금융감독원, 기상청 등)를 연결해 답변 근거로 씁니다. 사용한 korean-law-mcp에는 고친 내용을 기여하기도 했습니다.",
     "메인 모델이 문서 근거, 계산 결과, 법령 근거를 합쳐 문서별 요약과 정책과제를 정리합니다.\n항목마다 어느 문서 몇 쪽에서 왔는지 출처를 달아 둡니다.",
@@ -159,7 +159,7 @@ window.WEB_CASE = {
     w_parse: { k: '코드 (서버)', file: '응답 처리', size: '-', who: 'Open WebUI 개발자 · 전북(도구 호출 파서 조정)', parts: ['답변과 도구 호출 나누기', '도구 이름·인자 꺼내기'], task: '메인 모델의 도구 요청을 꺼냅니다.', lang: '응답 모양 (JSON)', sample: '{"tool_calls": [{"name": "code_execution",\n  "arguments": {"code": "df.groupby(\'사업\').sum()"}}]}', cmp: 'OpenCode의 응답 해석과 같은 역할입니다. 전북은 모델마다 다른 도구 호출 형식에 맞춰 파서를 조정했습니다.' },
     w_cite: { k: '코드 (서버)', file: '답변 마무리', size: '-', who: 'Open WebUI 개발자', parts: ['출처 표기', '생성 파일 링크'], task: '근거 문서·쪽과 파일 링크를 붙입니다.', lang: '답변 모양 (개념)', sample: '… 핵심과제는 세 가지입니다 [정책.pdf 3쪽]\n[정책자료_요약.xlsx] [정책분석보고서.hwp]', cmp: 'OpenCode는 결과 파일이 내 PC 폴더에 생깁니다.' },
     w_upl: { k: '코드 (서버)', file: '파일 업로드 처리', size: '-', who: 'Open WebUI 개발자 · 전북(문서 처리 연결)', parts: ['파일 받기', '문서 처리로 넘기기', '채팅 검색 자료로 등록'], task: '올린 파일 4개를 처리 단계로 보냅니다.', lang: '흐름', sample: '업로드 → 본문 추출/OCR → 임베딩 → 벡터 DB 등록', cmp: 'OpenCode는 내 PC 폴더를 바로 읽으므로 업로드 단계가 없습니다.' },
-    w_inject: { k: '코드 (자체 개발 필터)', file: '주입 차단 필터', size: '-', who: '전북 담당자', parts: ['반복 질의 거르기', '이미지·영상 모델에 문서 주입 막기'], task: '이번 업무에는 해당 없습니다.', lang: '운영 메모 (공개 자료 요지)', sample: '이미지·영상 모델에 검색 결과나 문서를 넣지 않도록 필터를 분리\n(무관한 자료가 들어가 엉뚱한 그림이 나온 사례가 있었음)', cmp: 'OpenCode에는 해당 부품이 없습니다.' },
+    w_inject: { k: '코드 (자체 개발 필터)', file: '주입 차단 필터', size: '-', who: '전북 담당자', parts: ['반복 질의 거르기', '이미지·영상 모델(Qwen-Image 등)에 문서 주입 막기'], task: '이번 업무에는 해당 없습니다.', lang: '운영 메모 (공개 자료 요지)', sample: '이미지·영상 모델에 검색 결과나 문서를 넣지 않도록 필터를 분리\n(무관한 자료가 들어가 엉뚱한 그림이 나온 사례가 있었음)', cmp: 'OpenCode에는 해당 부품이 없습니다.' },
     w_stream: { k: '코드 (서버 → 화면)', file: '스트리밍 응답', size: '-', who: 'Open WebUI 개발자', parts: ['답변 글자 조각', '도구 실행 상태'], task: '답변을 실시간으로 보냅니다.', lang: '전달 모양 (개념)', sample: '도구 실행 중: 코드 실행\n도구 실행 완료\n답변: "정책자료 4건을 요약했습니다…"', cmp: 'OpenCode의 진행 상황 전달과 같은 역할입니다.' },
     w_dash: { k: '프로그램 (대시보드)', file: '사용량·모니터링 대시보드', size: '-', who: '전북 담당자', parts: ['실국·부서별 사용량', '모델·서버 상태 감시', '자동 점검'], task: '이번 사용도 부서별로 집계됩니다.', lang: '쓰임 (공개 자료 요지)', sample: '매주 지휘부 보고\n업그레이드 뒤 특정 맞춤형 AI 검색 중단을 사용량 급감으로 발견', cmp: 'OpenCode에는 기관 단위 사용량 집계가 없습니다.' },
     w_main: { k: '모델 (자체 서빙)', file: '서빙 이름 MainModel (현재 GLM-5.3)', size: '-', who: '전북 담당자(검증·교체·최적화)', parts: ['질문 해석', '도구 고르기', '요약·보고서 작성'], task: '본 작업 전체를 맡습니다.', lang: '교체 이력 (공개 자료)', sample: 'Qwen3.5 397B → MiniMax M3 427B → GLM-5.3 744B\n호출 이름은 MainModel로 고정, 뒤의 모델만 교체\n(모델·엔진 교체 기록 460건)', cmp: 'OpenCode는 설정에서 모델을 고르고, 전북AI는 이름을 고정한 채 뒤의 모델을 바꿔 화면·도구를 그대로 둡니다.' },
@@ -174,9 +174,9 @@ window.WEB_CASE = {
     w_web: { k: '외부 서비스', file: 'Google Programmable Search', size: '-', who: '전북이 연결', parts: ['웹 검색'], task: '이번 업무에는 쓰지 않습니다.', lang: '-', sample: '모델이 필요하다고 볼 때만 호출', cmp: 'OpenCode의 웹 가져오기 도구와 비슷한 역할입니다.' },
     w_papi: { k: '외부 API', file: '법제처·한국은행 ECOS·금융감독원·기상청 등 20개', size: '-', who: '각 기관 · 전북이 연결', parts: ['법령·조례·판례', '금융·경제 지표', '기상 정보'], task: '관련 법령 조문을 조회합니다.', lang: '쓰임', sample: '법제처 국가법령정보 API → 조문, 시행일', cmp: 'OpenCode에는 기관이 미리 연결해 둔 공공 API 묶음이 없습니다.' },
     w_mcp: { k: '외부 프로그램 (MCP 서버)', file: 'korean-law-mcp', size: '-', who: '오픈소스 · 전북이 수정 기여', parts: ['법령 검색 도구 제공', '법제처 API 호출'], task: '정책과제 관련 법령을 찾습니다.', lang: '호출 예시 (개념)', sample: 'search_law("지방재정법") → 관련 조문 목록', cmp: 'OpenCode도 MCP 서버를 연결해 쓸 수 있습니다. 같은 역할입니다.' },
-    w_jup: { k: '실행 공간', file: 'Jupyter 코드 실행 샌드박스', size: '-', who: '전북 운영 담당', parts: ['파이썬 실행', '표 계산·그래프'], task: '예산 엑셀을 집계하고 그래프를 그립니다.', lang: '실행 예시 (Python)', sample: "df = pd.read_excel('예산.xlsx')\ndf.groupby('사업')['금액'].sum()", cmp: 'OpenCode는 내 PC 명령창에서 파이썬을 돌리고, 전북AI는 서버의 정해진 샌드박스에서만 돌립니다.' },
+    w_jup: { k: '실행 공간', file: 'Jupyter Server 2.21.1 코드 실행 샌드박스(execute_code)', size: '-', who: '전북 운영 담당', parts: ['파이썬 실행', '표 계산·그래프'], task: '예산 엑셀을 집계하고 그래프를 그립니다.', lang: '실행 예시 (Python)', sample: "df = pd.read_excel('예산.xlsx')\ndf.groupby('사업')['금액'].sum()", cmp: 'OpenCode는 내 PC 명령창에서 파이썬을 돌리고, 전북AI는 서버의 정해진 샌드박스에서만 돌립니다.' },
     w_docgen: { k: '코드 (자체 개발 도구)', file: 'jbdoc 문서 생성 모듈 (python-pptx·XlsxWriter 기반)', size: '-', who: '전북 담당자', parts: ['도 표준 서식 HWP 보고서·보도자료·공문', 'PPT', '엑셀(서식·차트)', '서식 파일 빈칸 채우기·여러 엑셀 취합'], task: '엑셀과 한글 보고서를 만듭니다.', lang: '호출 예시 (개념)', sample: 'make_report(서식="도 표준 보고서",\n            제목="정책자료 분석 결과",\n            본문=요약) → 정책분석보고서.hwp', cmp: 'OpenCode라면 각자 PC에 한글 생성 스크립트와 스킬을 둬야 합니다. 전북AI는 서버 도구 하나로 모든 직원이 같은 서식을 씁니다.' },
-    w_img: { k: '모델', file: 'Qwen-Image 2.1, TRELLIS.2', size: '-', who: '전북 담당자', parts: ['이미지 생성·편집', '사진 한 장으로 3D 모델'], task: '이번 업무에는 쓰지 않습니다.', lang: '-', sample: '이미지·영상 모델에는 문서를 넣지 않도록 필터 분리', cmp: 'OpenCode에는 해당 부품이 없습니다.' },
+    w_term: { k: '실행 공간 (별도 서버)', file: 'Open Terminal 0.14.0 (전북 터미널)', size: '-', who: '전북 운영 담당', parts: ['명령 실행', '파일 읽기·쓰기', 'Open WebUI에 API로 연결'], task: '이 시나리오의 표 계산은 Jupyter 샌드박스로 그렸습니다. 여러 파일을 다루는 작업은 전북 터미널에서 할 수 있습니다.', lang: '구성 (공개 자료 오픈소스 목록)', sample: 'Open Terminal 0.14.0 — 전북 터미널(코드 실행·파일)\nJupyter Server 2.21.1 — 코드 실행 샌드박스(execute_code)', cmp: 'OpenCode는 내 PC 명령창에서 명령을 실행하고, 전북AI는 서버의 별도 실행 공간(전북 터미널)에서 실행합니다.' },
     w_infra: { k: '인프라', file: 'Docker, nginx, AMD MI300X 8장 GPU 서버', size: 'GPU 메모리 1,536GB', who: '전북 운영 담당', parts: ['행정망 안 처리', '컨테이너 운영', '모니터링·자동 점검', '무중단 재시작 절차'], task: '모든 처리가 청내 서버에서 일어납니다.', lang: '운영 메모 (공개 자료 요지)', sample: '같은 예산으로 GPU 메모리를 가장 많이 확보할 수 있는 MI300X 선택\n진행 중인 답변이 끝난 뒤 한 대씩 재시작, 업무시간에는 재시작하지 않음', cmp: 'OpenCode는 내 PC 하나에서 돕니다. 전북AI는 청내 GPU 서버와 여러 컨테이너로 운영합니다.' }
   }
 };
