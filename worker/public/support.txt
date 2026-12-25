@@ -1,0 +1,23 @@
+VibeStack AI Curriculum  ·  주식회사 한국데이터사이언티스트협회 (CDSA)
+2026-12-25   |   sjshin@cdsa.kr   |   https://cdsa.kr/
+
+VibeStack AI Curriculum | Support and security
+
+Email sjshin@cdsa.kr for product help, accessibility, privacy requests or security reports. Use “VibeStack” and a short topic in the subject. Support is available in Korean or English.
+
+For a connection problem, confirm internet access and that your administrator permits remote MCP. Use the exact HTTPS address in the guide. Public access needs no key. For an unknown module, repeat the search with a shorter Korean keyword and use the returned ID. For timetable conflicts, correct the day count, repeated IDs, empty sessions and network requirements before opening a link.
+
+If the problem persists, include the time and time zone, client, tool name, error code and a fictional example. Never include passwords, tokens, private links, real learner names, confidential documents or full conversations. For privacy inquiries identify the relevant interaction without sending sensitive records. Use the host's own privacy controls for chat history.
+
+한국어 지원 안내
+
+제품 사용·접근성 문의, 개인정보 열람·정정·삭제·처리정지 요청과 보안 문제는 sjshin@cdsa.kr로 보내 주세요. 제목에 VibeStack과 문의 주제를 적어 주세요.
+
+연결이 안 되면 기관의 원격 MCP 허용 여부와 사용 안내의 주소를 확인하세요. 별도 키는 필요하지 않습니다. 모듈이 없으면 짧은 한글 주제어로 검색해 나온 번호를 사용하세요. 과정표에 문제가 있으면 일수, 중복, 빈칸과 망 조건을 확인하세요.
+
+문제가 계속되면 시각과 시간대, 대화 서비스, 도구 이름, 오류 코드와 가상 재현 예시만 알려 주세요. 비밀번호, 인증값, 비공개 링크, 수강자 명단, 실제 업무 자료나 전체 대화는 보내지 마세요. 대화 기록 관리는 이용 중인 대화 서비스에서 할 수 있습니다.
+
+Guide / 사용 안내   https://vibestack.sjshin.workers.dev/guide.txt
+Support / 고객 지원   https://vibestack.sjshin.workers.dev/support.txt
+Privacy / 개인정보처리방침   https://vibestack.sjshin.workers.dev/privacy.txt
+Terms / 이용약관   https://vibestack.sjshin.workers.dev/terms.txt
