@@ -22,6 +22,10 @@ AI는 내장 소재와 시연 336개, 카메라, 효과, 타이밍을 조합한�
 - [OpenAI 인증 구분](https://developers.openai.com/codex/auth)과 [Anthropic의 제삼자 로그인 조건](https://platform.claude.com/docs/en/agent-sdk/overview)을 따른다. 구독 로그인 쿠키나 CLI 토큰을 수집하지 않는다.
 - 기존 과정 설계와 브라우저 실습의 서버 키는 사용하지 않는다. 운영 Worker에서 IP당 1분 10회 제한을 설정했다. 허용 출처 검사는 기존 ai.js를 재사용한다. 로컬 서버는 정확한 동일 출처를 추가로 확인한다.
 
+## AI 앱에서 링크로 열기 (MCP)
+
+Worker의 `/motion-mcp`를 AI 앱의 커넥터로 추가하면 대화로 만든 연출안이 `/motion/studio/#p=…` 링크로 나온다. 링크를 열면 타임라인에 담기고 처음부터 재생한다. `#` 뒤의 내용은 서버로 전송되지 않는다. 스튜디오에서 고친 내용은 링크에 반영되지 않으므로 편집용 JSON으로 저장한다.
+
 ## 검증과 배포
 
 - `node tests/motion-worker.test.mjs`와 기존 ai-worker, agent-worker, mcp-worker 테스트를 실행한다.

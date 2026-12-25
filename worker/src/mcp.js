@@ -16,16 +16,21 @@ const INSTRUCTIONS = [
   '- 바이브코딩 용어·오류 메시지: lookup_term. 만들 프로그램의 기술 조합: recommend_stack.',
   '모든 도구는 1초 안에 끝나고 결과가 정해져 있으니 같은 내용을 반복해서 부르지 않습니다. 답에는 board_url(과정표를 사이트에서 여는 링크)을 함께 알려 줍니다.'].join('\n');
 
-const toolList = TOOLS.map(t => ({
-  name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema,
-  annotations: { title: t.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
-}));
-const toolByName = Object.fromEntries(TOOLS.map(t => [t.name, t]));
+// 서버 정의 하나로 묶는다. 같은 처리 코드를 /mcp 와 /motion-mcp 가 함께 쓴다.
+export const defineServer = (info, instructions, tools) => ({
+  info, instructions,
+  list: tools.map(t => ({
+    name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema,
+    annotations: { title: t.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+  })),
+  byName: Object.fromEntries(tools.map(t => [t.name, t]))
+});
+const COURSE = defineServer(SERVER, INSTRUCTIONS, TOOLS);
 
 const ok = (id, result) => ({ jsonrpc: '2.0', id, result });
 const fail = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
-function handle(msg, ctx) {
+function handle(msg, ctx, server) {
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return fail(msg?.id, -32600, 'Invalid Request');
   const isNotification = msg.id === undefined || msg.id === null;
   if (isNotification) return null;
@@ -33,14 +38,14 @@ function handle(msg, ctx) {
   switch (msg.method) {
     case 'initialize': {
       const v = VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0];
-      return ok(msg.id, { protocolVersion: v, capabilities: { tools: { listChanged: false } }, serverInfo: SERVER, instructions: INSTRUCTIONS });
+      return ok(msg.id, { protocolVersion: v, capabilities: { tools: { listChanged: false } }, serverInfo: server.info, instructions: server.instructions });
     }
     case 'ping':
       return ok(msg.id, {});
     case 'tools/list':
-      return ok(msg.id, { tools: toolList });
+      return ok(msg.id, { tools: server.list });
     case 'tools/call': {
-      const tool = toolByName[p.name];
+      const tool = Object.hasOwn(server.byName, p.name) && server.byName[p.name];
       if (!tool) return fail(msg.id, -32602, `Unknown tool: ${p.name}`);
       try {
         const data = tool.run(p.arguments || {}, ctx);
@@ -72,7 +77,7 @@ function authorized(request, env) {
   return bearer === env.MCP_TOKEN || url.searchParams.get('key') === env.MCP_TOKEN;
 }
 
-export async function handleMcp(request, env) {
+export async function handleMcp(request, env, server = COURSE) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST, OPTIONS', ...CORS } });
   if (!authorized(request, env)) return json(fail(null, -32001, 'Unauthorized'), 401);
@@ -82,9 +87,9 @@ export async function handleMcp(request, env) {
   try { body = JSON.parse(text); } catch { return json(fail(null, -32700, 'Parse error'), 400); }
   const ctx = { site: (env.SITE_URL || 'https://ag-firebase-board-2026.web.app').replace(/\/$/, '') };
   if (Array.isArray(body)) {
-    const out = body.map(m => handle(m, ctx)).filter(Boolean);
+    const out = body.map(m => handle(m, ctx, server)).filter(Boolean);
     return out.length ? json(out) : new Response(null, { status: 202, headers: CORS });
   }
-  const out = handle(body, ctx);
+  const out = handle(body, ctx, server);
   return out ? json(out) : new Response(null, { status: 202, headers: CORS });
 }
