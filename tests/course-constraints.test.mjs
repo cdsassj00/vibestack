@@ -15,6 +15,27 @@ const lessons = d => d.sessions.flatMap(s => s.items || [...s.morning, ...s.afte
 const ko = '초보자 엑셀 집계 2일 12시간 폐쇄망 교육. 신규 설치 금지, 파일 반입·반출 금지. 기존 엑셀만 허용.';
 const en = '2-day, 12-hour Excel aggregation workshop for beginners. Offline only. No installs, no file transfers. Only preinstalled Excel is allowed.';
 const strict = { internet: 'no', days: 2, hours: 12, experience: 'none', goal: 'use' };
+test('도구 설명은 다른 도구의 사용을 지시하지 않는다', async () => {
+  const res = await worker.fetch(new Request('http://localhost/mcp', {
+    method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' })
+  }), {});
+  const { result: { tools } } = await res.json();
+  assert.equal(tools.length, 10);
+  for (const tool of tools) for (const other of tools) {
+    if (other !== tool) assert.ok(!tool.description.includes(other.name), tool.name);
+  }
+});
+test('엑셀 단독 환경에 별도 AI를 전제하지 않고 오류 표에 미등록 모듈과 상세 제목을 유지한다', async () => {
+  const d = await design({ request: en });
+  assert.doesNotMatch(d.understood.internet, /기관 AI 중심/);
+  assert.deepEqual(d.understood.constraints.allowed_tools, ['excel']);
+  const r = await call('check_course', { board: 'work', network: 'closed',
+    days: [{ am: ['R2', 'NO_SUCH_MODULE_999'], pm: ['bad|<br>'] }] });
+  assert.ok(r.table_markdown.includes('R2 ' + r.days[0].am[0].title));
+  assert.match(r.table_markdown, /NO_SUCH_MODULE_999 \(미등록\)/);
+  assert.doesNotMatch(r.table_markdown, /BAD\|/);
+  assert.equal(r.board_url, undefined);
+});
 test('한영 문장과 명시 인자의 일수, 망, 도구, 수업 분량이 같다', async () => {
   const ref = await design({ request: ko });
   for (const request of [ko, en]) for (const opts of [{}, strict]) {

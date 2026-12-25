@@ -161,7 +161,10 @@ function planUrl(b, site, name, days) {
   return `${site}${b.path}#plan=${plan}${name ? '&name=' + encodeURIComponent(name) : ''}`;
 }
 function tableMarkdown(b, days) {
-  const cell = ids => ids.map(id => (b.byId[id] ? `${id} ${b.byId[id].st || b.byId[id].t}` : id)).join('<br>');
+  return formatTimetable(days, id => b.byId[id] ? `${id} ${b.byId[id].st || b.byId[id].t}` : id);
+}
+function formatTimetable(days, label) {
+  const cell = entries => entries.map(label).join('<br>');
   return ['| 일차 | 오전 | 오후 |', '|---|---|---|', ...days.map((d, i) => `| ${i + 1}일차 | ${cell(d.am)} | ${cell(d.pm)} |`)].join('\n');
 }
 function checkCourse(b, days, network, expectedDays, talk = false, policy = coursePolicy({}, '', network)) {
@@ -467,7 +470,7 @@ export const TOOLS = [
       }
       if (p.guessed.includes('internet') && !a.internet) r.notes.push('망 환경은 추정값입니다. 외부 서비스 이용 가능 여부를 먼저 확인하세요.');
       const displayBoard = { ...b, byId: Object.fromEntries(r.variants) };
-      const netText = { external: '외부 AI 서비스 사용 가능', closed: '외부 AI 서비스 사용 불가(폐쇄망·내부망) — 로컬·기관 AI 중심', mixed: '일부만 가능(망분리) — 외부 서비스 실습을 절반 이하로' }[network];
+      const netText = { external: '외부 AI 서비스 사용 가능', closed: '외부 AI 서비스 사용 불가(폐쇄망·내부망)', mixed: '일부만 가능(망분리) — 외부 서비스 실습을 절반 이하로' }[network];
       const expText = { none: 'AI 처음', chat: '챗 AI를 써 본 정도', working: '업무에 활용 중', coding: '코드를 조금 다룸', developer: '개발·전산 담당' }[experience];
       const goalText = { use: '업무에 AI 활용', build_tools: 'AI가 짜 준 코드로 업무 도구 만들기', build_apps: '바이브코딩으로 웹앱·서비스 만들기' }[goal];
       const name = String(a.name || '').trim().slice(0, 60) || `${b.axes.courseName} (${talk ? `${hours}시간 특강` : `${nDays}일`})`;
@@ -499,7 +502,7 @@ export const TOOLS = [
   {
     name: 'search_modules',
     title: '역량 모듈 검색',
-    description: 'AI 교육 내용(역량 모듈)을 주제나 도구 이름으로 찾아 관련도 순으로 돌려줍니다. "회의록 AI 교육 내용", "NotebookLM 가르치는 과목", "인터넷 안 되는 곳에서 할 수 있는 실습"처럼 과정 전체가 아니라 교육 내용을 고를 때 씁니다. query만 넣어도 됩니다. 인터넷 불가·폐쇄망 같은 말이 들어가면 승인된 내부 환경을 전제로 실습 대안을 찾습니다. 상세는 get_module에 ids로 한 번에 요청합니다.',
+    description: 'AI 교육 내용(역량 모듈)을 주제나 도구 이름으로 찾아 관련도 순으로 돌려줍니다. 검색어 예시는 회의록, NotebookLM, 폐쇄망 실습입니다. query만 있어도 검색할 수 있습니다. 인터넷 불가·폐쇄망 조건에서는 승인된 내부 환경을 전제로 실습 대안을 찾습니다.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -550,7 +553,7 @@ export const TOOLS = [
   {
     name: 'get_module',
     title: '역량 모듈 상세',
-    description: '교육 내용(모듈)의 상세를 돌려줍니다. 설명, 실습 과제 전체, 산출물, 도구, 대상 직무, 공공·민간 적용 사례, 인터넷이 안 될 때의 대안, 다음 단계로 배울 내용이 들어 있습니다. id는 design_course·search_modules 결과에 있습니다. 여러 개는 ids로 한 번에(최대 12개) 요청합니다.',
+    description: '교육 모듈의 설명, 실습 과제, 산출물, 도구, 대상 직무, 공공·민간 적용 사례, 오프라인 대안과 후속 학습 내용을 조회합니다. id는 모듈 한 개, ids는 최대 12개를 지원합니다.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -683,7 +686,7 @@ export const TOOLS = [
   {
     name: 'check_course',
     title: '과정표 검사',
-    description: 'design_course 결과에서 교육 내용을 바꾸거나 옮긴 과정표를 검사합니다. 없는 id, 인터넷이 안 되는 기관에 외부 서비스 실습, 중복, 빈 시간, 반나절에 너무 많은 내용, 일수를 확인하고 표와 과정표 링크를 돌려줍니다.',
+    description: '과정표의 모듈 ID, 망 환경과 도구 조건, 중복, 빈 시간대, 반나절별 모듈 수와 일수를 검사합니다. 결과표를 제공하며, 검사에 통과하고 제약 조건을 보존할 수 있는 경우에만 과정표 링크를 포함합니다.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -703,12 +706,13 @@ export const TOOLS = [
       const b = boardOf(a.board);
       const policy = catalogPolicy(a);
       const r = checkCourse(b, a.days, a.network, a.expected_days, false, policy);
-      const display = policy.strict ? { byId: Object.fromEntries(r.days.flatMap(d =>
-        [...d.am, ...d.pm].filter(m => m.title).map(m => [m.id, { t: m.title }]))) } : b;
+      // 원문 ID는 구조화 응답에 보존하고 표에서는 마크다운 구문이 될 수 있는 문자열을 제외한다.
+      const printable = ({ id, title }) => title ? `${id} ${title}`
+        : /^[A-Z0-9_-]{1,64}$/.test(id) ? `${id} (미등록)` : '(미등록 ID)';
       return {
         ok: r.ok, problems: r.problems, days: r.days,
         ...(r.ok && !policy.strict ? { board_url: planUrl(b, ctx.site, '', r.clean) } : {}),
-        table_markdown: tableMarkdown(display, r.clean),
+        table_markdown: formatTimetable(r.days, printable),
         scope: '배치와 망 구분을 검사합니다. 실제 설치·사용 권한과 수업 시간은 별도 확인이 필요합니다.'
       };
     }

@@ -4,7 +4,7 @@
  */
 import { TOOLS, UserError } from './tools.js';
 
-const SERVER = { name: 'vibestack', title: 'VibeStack 교육과정 데이터', version: '1.2.0' };
+const SERVER = { name: 'vibestack', title: 'VibeStack 교육과정 데이터', version: '1.2.1' };
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_BODY = 64 * 1024;
 const INSTRUCTIONS = [
