@@ -17,10 +17,13 @@ on:
       - 'glossary-data.js'
       - 'diagnosis.js'
       - 'scenarios-data.js'
+      - 'motion/studio/catalog.js'
+      - 'motion/studio/share-codec.js'
       - 'tests/mcp-worker.test.mjs'
       - 'tests/ai-worker.test.mjs'
       - 'tests/agent-worker.test.mjs'
       - 'tests/motion-worker.test.mjs'
+      - 'tests/motion-mcp.test.mjs'
       - '.github/workflows/worker-deploy.yml'
   workflow_dispatch:
 
@@ -37,12 +40,14 @@ jobs:
         with:
           node-version: 22
 
-      - name: Worker 검사 (/mcp, /ai, /agent, /motion-plan)
+      - name: Worker 검사 (/mcp, /motion-mcp, /ai, /agent, /motion-plan)
         run: |
           node tests/mcp-worker.test.mjs
           node tests/ai-worker.test.mjs
           node tests/agent-worker.test.mjs
           node tests/motion-worker.test.mjs
+          node scripts/build-motion-catalog.mjs --check
+          node tests/motion-mcp.test.mjs
 
       - name: Secret 미설정 안내
         if: env.HAS_TOKEN != 'true'

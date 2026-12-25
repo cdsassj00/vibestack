@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {handleMotion} from './src/motion.js';
 const port=Number(process.env.MOTION_PORT||49327);
 const origin='http://localhost:'+port;
-const files={'/':'index.html','/motion/':'motion/index.html','/motion/favicon.ico':'motion/favicon.ico','/motion/studio/':'motion/studio/index.html','/motion/studio/ai.js':'motion/studio/ai.js','/motion/studio/ai.css':'motion/studio/ai.css'};
+const files={'/':'index.html','/motion/':'motion/index.html','/motion/favicon.ico':'motion/favicon.ico','/motion/studio/':'motion/studio/index.html','/motion/studio/ai.js':'motion/studio/ai.js','/motion/studio/ai.css':'motion/studio/ai.css','/motion/studio/share.js':'motion/studio/share.js','/motion/studio/share-codec.js':'motion/studio/share-codec.js'};
 const server=createServer(async(req,res)=>{
  try{
   if (req.headers.host!=='localhost:'+port){res.writeHead(403).end();return}

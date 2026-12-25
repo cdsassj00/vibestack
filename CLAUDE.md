@@ -5,7 +5,7 @@ AI 강사용 지침 사이트. 바이브코딩 스택 추천(`/`), AI 바이브�
 ## 명령
 
 - 로컬 실행: `npx serve .` (ES 모듈이라 `file://`로 열면 동작하지 않는다)
-- Worker 검사: `node tests/mcp-worker.test.mjs`(MCP 도구), `node tests/ai-worker.test.mjs`(/ai 중계). 로컬 실행: `cd worker && npx wrangler dev`
+- Worker 검사: `node tests/mcp-worker.test.mjs`(MCP 도구), `node tests/motion-mcp.test.mjs`(모션그래픽 MCP), `node tests/ai-worker.test.mjs`(/ai 중계). 로컬 실행: `cd worker && npx wrangler dev`
 - 시나리오 데이터 재생성: `node build-scenarios.js` → `scenarios-data.js` 갱신
 - 보안 규칙 테스트(Java 21 필요): `firebase emulators:exec --only firestore --project demo-vibestack "node tests/firestore-rules.test.mjs"`
 
@@ -32,6 +32,7 @@ AI 강사용 지침 사이트. 바이브코딩 스택 추천(`/`), AI 바이브�
 - 세 페이지 헤더 맨 위(`.app-header` 첫 자식)에 https://cdsa.kr 로 가는 골드 배너 `.cdsa-banner`(높이 `--banner-h` 34px)를 둔다. 헤더가 고정이라 스크롤해도 보인다. 본문 위 여백·`scroll-margin`·고정 위치(`top`)는 `--header-h`만 쓰지 말고 `calc(var(--header-h) + var(--banner-h) + …)`로 계산한다. 배너 색은 `--banner-*` 토큰에 둔다. 모션 스튜디오(`motion/studio/`)는 `style.css`를 쓰지 않는 전체 화면 앱이라 같은 배너를 페이지 안 스타일로 두고(높이 `--bh`), 본문 높이 계산(`100dvh - … - var(--bh)`)과 녹화 중 `inert` 처리에 배너를 포함한다.
 - 두 교육과정 보드는 `curriculum/board.js` 공용 엔진을 쓴다. 보드별 축·대상은 `curriculum/axes.js`, `vibecoding/axes.js`에서만 바꾼다(보드 화면과 MCP 서버가 함께 읽는다). 데이터 연결·저장 키는 `curriculum/curriculum.js`, `vibecoding/vibecoding.js`에 둔다.
 - `worker/`는 Cloudflare Worker다(`/mcp` 교육과정 데이터 MCP 서버, 읽기 전용). 데이터 파일을 직접 import해 배포할 때 묶으므로 데이터·축 파일은 DOM 없이 import되는 순수 모듈로 유지한다. 도구를 바꾸면 `node tests/mcp-worker.test.mjs`를 통과시킨다. MCP 사용자는 사이트 용어를 모른다. 과정 설계는 `design_course`가 요청 문장을 그대로 받아 한 번에 끝내게 하고(해석 규칙은 `parseRequest`), 도구 설명·결과는 L1·S1 같은 표기를 풀어 쓴다. 출력은 들여쓰기 없는 JSON으로 짧게 유지한다. `main`에서 Worker·데이터 파일이 바뀌면 GitHub Actions가 Worker를 배포한다(Secret `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
+- 모션그래픽 MCP는 Worker `/motion-mcp`(`worker/src/motion-mcp.js`)다. JSON-RPC 처리는 `mcp.js`의 `handleMcp`·`defineServer`를 함께 쓴다. 대화 중인 AI가 쓴 연출안을 검사해 `/motion/studio/#p=…` 링크로 돌려주며 모델 호출·저장이 없다. 링크 변환은 `motion/studio/share-codec.js`(스튜디오와 Worker 공용 순수 모듈), 링크 열기는 `motion/studio/share.js`가 맡는다. 소재·설정 목록 `motion/studio/catalog.js`는 생성 파일이므로 스튜디오의 소재·효과·시연을 바꾸면 `node scripts/build-motion-catalog.mjs`를 다시 돌린다. 링크에는 기본값과 다른 값만 담으므로 스튜디오 기본값(`blank`)을 바꾸면 이미 나간 링크의 모습이 달라진다.
 - AI 과정 구성은 `curriculum/ai-planner.js`(프롬프트 조립·응답 검사·대화상자)와 `curriculum/ai-config.js`(Worker 주소)에 두고, 모델 호출은 Worker `/ai`(`worker/src/ai.js`)가 OpenRouter로 중계한다. OpenRouter 키는 Worker 비밀값 `OPENROUTER_API_KEY`에만 두고 코드·브라우저에 넣지 않는다. 모델 이름은 `worker/wrangler.toml`의 `OPENROUTER_MODEL`에서 바꾼다. `/ai`는 허용한 사이트 주소에서 온 요청만 받는다. 모델이 고른 모듈 id·망 환경·일수는 `checkPlan()`으로 검사한 뒤에만 과정표에 넣는다. 프롬프트 복사·응답 붙여넣기 대체 경로를 유지한다.
 - 교육과정 데이터는 `curriculum/data.js`, `vibecoding/data.js`를 직접 고친다(생성 파일 아님). 보드 스타일은 `curriculum/curriculum.css`에 두되 색은 `style.css` 토큰에서만 가져온다.
 - AI 업무활용 보드의 세로축은 난이도가 아니라 방법이다(난이도는 `g`). L1·L2는 기능이 아니라 쓰는 화면으로 나눈다. ChatGPT·Gemini·Claude·기관 LLM 챗과 로컬 LLM 대화창(Ollama·LM Studio·Msty) 안의 기능(딥리서치·에이전트 모드·프로젝트·커넥터·지식 베이스)은 L1, 다른 주소나 앱을 여는 전용 서비스(NotebookLM·Gamma·Genspark·전사 앱·브라우저 에이전트·오피스 내장 AI)는 L2, AI가 준 코드를 붙여 넣어 실행하고 실행 방법을 익히는 것(코드를 직접 짜지 않음. 코랩·API·Ollama 호출 포함)은 L3, 코딩에이전트로 구축은 L4. 행 이름(대화형·위임형·제작형·구축형)은 유지한다.
