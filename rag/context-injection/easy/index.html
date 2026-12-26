@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>맥락주입 교재 쉽게 읽기 - VibeStack</title>
+  <meta name="description" content="맥락주입 교재를 코드 없이 정리했습니다. RAG와의 차이, 자료를 주는 방법, 검색, 포맷, 문서 파싱, 검증을 표와 쉬운 설명으로 봅니다.">
+  <meta name="theme-color" content="#000000">
+  <script>try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ko')localStorage.setItem('app_lang',q);if(localStorage.getItem('app_lang')==='en')document.documentElement.lang='en'}catch(e){}</script>
+  <script>try{var t=localStorage.getItem('app_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/style.css?v=4.4.0">
+  <link rel="stylesheet" href="/rag/context-injection/ci.css?v=2">
+  <!-- og:start -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VibeStack">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="맥락주입 교재 쉽게 읽기 - VibeStack">
+  <meta property="og:description" content="맥락주입 교재를 코드 없이 정리했습니다. RAG와의 차이, 자료를 주는 방법, 검색, 포맷, 문서 파싱, 검증을 표와 쉬운 설명으로 봅니다.">
+  <meta property="og:url" content="https://ag-firebase-board-2026.web.app/rag/context-injection/easy/">
+  <meta property="og:image" content="https://ag-firebase-board-2026.web.app/og/rag-context-injection-easy.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="맥락주입 교재 쉽게 읽기">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="맥락주입 교재 쉽게 읽기 - VibeStack">
+  <meta name="twitter:description" content="맥락주입 교재를 코드 없이 정리했습니다. RAG와의 차이, 자료를 주는 방법, 검색, 포맷, 문서 파싱, 검증을 표와 쉬운 설명으로 봅니다.">
+  <meta name="twitter:image" content="https://ag-firebase-board-2026.web.app/og/rag-context-injection-easy.jpg">
+  <!-- og:end -->
+</head>
+<body class="page-ref page-ci">
+  <header class="app-header">
+    <a class="cdsa-banner" href="https://cdsa.kr" target="_blank" rel="noopener">
+      <span class="cb-tag">CDSA</span>
+      <span class="cb-full">한국데이터사이언티스트협회 홈페이지</span><span class="cb-short">한국데이터사이언티스트협회</span>
+      <span class="cb-url">cdsa.kr</span>
+      <span class="cb-go"><span>바로가기</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+    </a>
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="VibeStack 처음으로">
+        <span class="brand-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+        <span class="brand-title">VibeStack</span>
+      </a>
+
+      <nav class="site-switch" aria-label="서비스 선택" data-site-nav="rag"></nav>
+      <script src="/shared/site-nav.js?v=3" defer></script>
+
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="btn btn-icon btn-secondary" title="테마 변경" aria-label="테마 변경"></button>
+      </div>
+    </div>
+  </header>
+
+      <main id="top">
+    <section class="hero ci-hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-content">
+        <p class="overline-label"><a href="/rag/">RAG 실험실</a> · <a href="/rag/context-injection/">맥락주입 교재</a> · 쉽게 읽기</p>
+        <h1 class="hero-title">맥락주입 교재<br><span class="hero-title-accent">코드 없이 쉽게 읽기</span></h1>
+        <p class="hero-sub">맥락주입 교재의 1~6부와 부록을 코드 없이 다시 정리했습니다. 부마다 핵심 한 줄, 쉬운 설명, 표 한두 개를 두었고, 끝에 원문 교재의 해당 장으로 가는 링크를 달았습니다. 직접 실행해 볼 코드와 자세한 예제는 원문 교재에 있습니다.</p>
+        <p class="ci-scope"><a class="ci-switch" href="/rag/context-injection/">원문 교재(코드 포함) 보기</a></p>
+      </div>
+    </section>
+
+    <div class="container ci-layout">
+      <nav class="ci-toc" aria-label="쉽게 읽기 목차">
+        <details open id="ciTocBox"><summary>목차</summary>
+          <ol>
+            <li class="toc-2"><a href="#ez-0">먼저 알아 둘 말</a></li>
+            <li class="toc-2"><a href="#ez-1">1부 맥락주입과 RAG는 어떻게 다른가</a></li>
+            <li class="toc-2"><a href="#ez-2">2부 자료를 모델에 주는 여러 방법</a></li>
+            <li class="toc-3"><a href="#ez-2a">그대로 넣기</a></li>
+            <li class="toc-3"><a href="#ez-2b">미리 정리해 두기</a></li>
+            <li class="toc-3"><a href="#ez-2c">그때 가져오기</a></li>
+            <li class="toc-3"><a href="#ez-2d">고르고 다듬기</a></li>
+            <li class="toc-3"><a href="#ez-2e">문서 유형별 처음 조합</a></li>
+            <li class="toc-2"><a href="#ez-3">3부 검색으로 필요한 것만 골라 넣기</a></li>
+            <li class="toc-2"><a href="#ez-4">4부 저장·설정·모델 입력 포맷</a></li>
+            <li class="toc-2"><a href="#ez-5">5부 문서 파싱</a></li>
+            <li class="toc-3"><a href="#ez-5a">파일 형식별로 먼저 할 일</a></li>
+            <li class="toc-3"><a href="#ez-5b">룰베이스와 LLM 추출</a></li>
+            <li class="toc-3"><a href="#ez-5c">같은 공고 다섯 칸 비교</a></li>
+            <li class="toc-2"><a href="#ez-6">6부 같은 질문으로 비교하고 검증하기</a></li>
+            <li class="toc-2"><a href="#ez-7">부록 A·B</a></li>
+            <li class="toc-2"><a href="#ez-8">한 장 정리</a></li>
+          </ol>
+        </details>
+      </nav>
+      <article class="ci-body ez-body" id="ciBody">
+
+<section>
+<h2 id="ez-0" tabindex="-1">먼저 알아 둘 말</h2>
+<blockquote><p><strong>맥락주입은 AI 모델이 답하기 전에, 답에 필요한 자료를 질문과 함께 넣어 주는 일입니다.</strong></p></blockquote>
+<p>모델은 학습하지 않은 기관 문서, 최근 공고, 내부 업무 기준을 알지 못합니다. 그래서 프로그램이 질문에 맞는 자료를 찾아 모델 입력에 함께 넣고, 모델은 그 범위 안에서 답합니다. 넣는 자료는 사용자가 고른 파일, 데이터베이스에서 꺼낸 값, API가 방금 돌려준 값 등 무엇이든 될 수 있습니다.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>용어</th><th>뜻</th></tr></thead>
+<tbody>
+<tr><td>맥락주입<br>(Context Injection)</td><td>답에 필요한 근거나 업무 기준을 모델 입력에 넣는 일 전체</td></tr>
+<tr><td>RAG<br>(검색 증강 생성)</td><td>근거를 <strong>검색으로</strong> 찾아 넣는 방식. 맥락주입의 한 갈래입니다.</td></tr>
+<tr><td>구조화 조회</td><td>미리 정리해 둔 표나 항목에서 번호·날짜·지표 같은 조건으로 값을 정확히 꺼내는 방식</td></tr>
+<tr><td>파싱</td><td>문서를 조항·문단·표처럼 다시 찾을 수 있는 단위로 나누고, 단위마다 원문 위치를 붙이는 일</td></tr>
+<tr><td>근거·출처</td><td>모델에 넣은 원문 조각과, 그 조각이 어느 문서 몇 쪽·몇 행에 있었는지</td></tr>
+<tr><td>판본</td><td>같은 문서의 다른 버전. 조례안과 확정본, 원공고와 정정공고는 서로 다른 판본입니다.</td></tr>
+</tbody></table></div>
+
+<h3>맥락주입은 네 가지를 정하는 일입니다</h3>
+<ol class="ez-steps">
+<li><b>준비</b><span>문서를 언제 정리할지 정합니다. 질문이 올 때 읽기, 등록할 때 미리 정리하기, 원천이 바뀔 때 다시 읽기 가운데 고릅니다.</span></li>
+<li><b>조회</b><span>필요한 근거를 어떻게 찾을지 정합니다. 지정한 절 열기, 번호로 찾기, 조건·합계 계산, 키워드·의미 검색이 있습니다.</span></li>
+<li><b>연결</b><span>자료를 어디서 가져올지 정합니다. 파일, 데이터베이스, RSS·API, MCP 도구가 있습니다.</span></li>
+<li><b>표현</b><span>찾은 근거를 어떤 모양으로 넘길지 정합니다. JSON, XML, Markdown, CSV·TSV, TOON, YAML이 있습니다.</span></li>
+</ol>
+<p>예를 들어 “보고서를 미리 정리해 두고, SQL로 두 행을 찾아, TSV로 넘긴다”면 미리 정리는 준비, SQL은 조회, TSV는 표현입니다. 교재의 각 장은 이 네 가지 가운데 하나 이상을 다룹니다.</p>
+<p class="ez-more"><a href="/rag/context-injection/#준비조회연결표현을-구분합니다">원문 교재 · 준비·조회·연결·표현을 구분합니다</a></p>
+</section>
+
+<section>
+<h2 id="ez-1" tabindex="-1">1부 맥락주입과 RAG는 어떻게 다른가</h2>
+<blockquote><p><strong>RAG는 맥락주입 가운데 검색으로 근거를 고르는 방식입니다.</strong> 둘 중 하나를 고르는 관계가 아니고, 한 시스템 안에서 함께 씁니다.</p></blockquote>
+<p>같은 질문 하나로 네 가지 방법을 비교합니다. 가상의 생활안전 사업 공고에서 “신청은 언제까지인가요?”라고 묻는 경우입니다.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>방법</th><th>프로그램이 하는 일</th><th>모델에 들어가는 것</th></tr></thead>
+<tbody>
+<tr><td>직접 제공</td><td>사용자가 고른 공고의 접수 절을 그대로 읽습니다. 목록 검색은 하지 않습니다.</td><td>접수 절 본문과 출처</td></tr>
+<tr><td>구조화 조회</td><td>공고번호·판본으로 미리 정리해 둔 마감 항목을 꺼냅니다.</td><td>마감 시각, 대상 사업, 근거 위치</td></tr>
+<tr><td>키워드 RAG</td><td>공고 목록에서 사업명·접수 관련 단어로 후보를 찾습니다.</td><td>관련 공고 문단과 출처</td></tr>
+<tr><td>벡터 RAG</td><td>‘신청 마감’과 뜻이 가까운 문단을 찾습니다.</td><td>뜻이 가까운 후보 문단과 출처</td></tr>
+</tbody></table></div>
+<h3>어떤 경우에 무엇이 맞는가</h3>
+<ul>
+<li>조문 번호, 공고번호, 기준연도, 지표명처럼 정확한 단서가 있고 같은 질문이 자주 들어오며 문서 양식이 일정하면 <strong>구조화 조회</strong>가 맞습니다. 한 번 정리한 결과를 여러 번 다시 씁니다.</li>
+<li>판본이 자주 바뀌거나 예외 양식이 많으면 정리·검수·갱신에 시간이 듭니다. 문서가 짧다면 <strong>직접 제공</strong>이 준비가 적습니다.</li>
+<li>어느 문서를 가리키는지 분명하지 않거나, 질문과 문서가 서로 다른 말을 쓰면 <strong>검색(RAG)</strong>이 필요합니다.</li>
+</ul>
+<p class="ez-more"><a href="/rag/context-injection/#1부-맥락주입과-rag">원문 교재 · 1부 맥락주입과 RAG</a></p>
+</section>
+
+<section>
+<h2 id="ez-2" tabindex="-1">2부 자료를 모델에 주는 여러 방법</h2>
+<blockquote><p><strong>같은 공고·통계 자료를 여러 방법으로 넣어 보면서, 방법마다 미리 준비할 것과 얻는 것이 어떻게 다른지 봅니다.</strong></p></blockquote>
+<p>2부의 16장과 적용 사례 두 편은 크게 네 묶음으로 나뉩니다. 교재는 행정안전부 창업경진대회 통합공고, 국가데이터처 고용동향 보도자료, 인공지능기본법, 개인정보보호위원회 보도자료 같은 실제 공개 자료를 여러 장에서 다시 씁니다.</p>
+
+<h3 id="ez-2a" tabindex="-1">묶음 1 · 그대로 넣기</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>장</th><th>하는 일</th></tr></thead>
+<tbody>
+<tr><td>1~3장<br>직접 제공</td><td>사용자가 문서를 이미 골랐다면 그 문서의 필요한 범위를 바로 넣습니다. 제목과 단계 순서를 살려 Markdown으로 넘기면 읽기 쉽습니다.</td></tr>
+<tr><td>적용 사례<br>암묵지 기록</td><td>담당자가 머릿속으로 하던 확인 순서를 점검표로 적어 둡니다. 모델에는 공식 근거와 이 점검표를 구분해서 함께 넣습니다.</td></tr>
+</tbody></table></div>
+
+<h3 id="ez-2b" tabindex="-1">묶음 2 · 미리 정리해 두기</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>장</th><th>하는 일</th></tr></thead>
+<tbody>
+<tr><td>4장 JSON</td><td>공고를 등록할 때 회차·공고일·공모 분야처럼 자주 묻는 항목을 꺼내 둡니다. 아직 정해지지 않은 값은 지어내지 않고 ‘확인 필요’로 남깁니다.</td></tr>
+<tr><td>5장 SQL 표</td><td>공고에 첨부된 한글 파일(HWPX)의 기관별 일정 표를 데이터베이스 표로 옮깁니다. 기관 이름으로 정확히 찾는 색인과, 단어로 찾는 본문 색인(FTS5)을 함께 만듭니다.</td></tr>
+<tr><td>6장 JSONB</td><td>문서마다 항목이 다를 때 정리한 기록 전체를 데이터베이스에 넣어 두고, 질문에 필요한 항목만 꺼냅니다.</td></tr>
+<tr><td>7장 XML</td><td>법령처럼 조·항·호의 계층이 중요한 자료는 상위 경로가 보이도록 겹쳐 적습니다. 본문과 부칙은 따로 둡니다.</td></tr>
+</tbody></table></div>
+<div class="ez-ex">
+<p class="ez-ex-t">모델에 들어가는 내용 예시 · 5장</p>
+<dl>
+<dt>질문</dt><dd>서울특별시교육청 예선 접수 일정은?</dd>
+<dt>근거</dt><dd>행정안전부 공고 제2025-511호 첨부 한글 파일, 기관별 모집일정 표의 서울특별시교육청 행</dd>
+<dt>원문 값</dt><dd>4.28~6.27</dd>
+<dt>주의</dt><dd>표에 마감 시각이 없으므로 시각을 계산해 넣지 않습니다.</dd>
+</dl>
+</div>
+
+<h3 id="ez-2c" tabindex="-1">묶음 3 · 그때 가져오기</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>장</th><th>하는 일</th></tr></thead>
+<tbody>
+<tr><td>8장 RSS</td><td>기관이 새 게시물 목록을 내보내는 RSS에서 제목·발행 시각·링크를 읽습니다. 목록은 계속 바뀌므로 확인한 날짜를 함께 남깁니다.</td></tr>
+<tr><td>9장 API</td><td>질문에서 법령명과 기준일을 확인해 기관 API를 부르고, 필요한 조문만 골라 넣습니다. 인증키는 서버 프로그램만 쓰고 모델 입력에 넣지 않습니다.</td></tr>
+<tr><td>10~11장 MCP</td><td>MCP는 AI 앱이 도구를 찾아 부르는 연결 규격입니다. 조회 기능을 MCP 도구로 만들어 두면 AI 앱이 불러 쓰고, 결과에 출처를 붙여 모델에 넣습니다. 웹앱에서는 화면 → 서버의 MCP 클라이언트 → 조회 도구 → 모델 입력 순서로 흐릅니다.</td></tr>
+<tr><td>적용 사례<br>내 데이터 제공</td><td>같은 조회 기능에 웹 API와 MCP 도구를 함께 연결하면 웹 화면과 AI 앱이 같은 근거를 씁니다.</td></tr>
+</tbody></table></div>
+
+<h3 id="ez-2d" tabindex="-1">묶음 4 · 고르고 다듬기</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>장</th><th>하는 일</th></tr></thead>
+<tbody>
+<tr><td>12장 가져오기와 보관하기</td><td>지금 모집 중인지처럼 현재 상태가 필요하면 원천을 다시 읽습니다. 과거 공고와 비교하려면 판본별로 보관합니다. 게시일과 공고일처럼 서로 다른 날짜는 따로 적습니다.</td></tr>
+<tr><td>13장 키워드 보조</td><td>미리 정리한 항목 밖의 질문이 오면 원문 문단을 단어로 검색해 보완합니다.</td></tr>
+<tr><td>14장 모델 입력 만들기</td><td>같은 숫자라도 기간·대상·단위가 빠지면 무슨 값인지 알 수 없습니다. 값과 함께 이 세 가지를 묶어 넣습니다. 두 비율의 차이는 %가 아니라 %p로 씁니다.</td></tr>
+<tr><td>15장 네 구성 비교</td><td>같은 질문을 직접 제공·JSON·SQL·API/MCP 네 구성으로 넣어 봅니다. 어느 쪽이 나은지는 준비·갱신 비용과 질문당 응답 시간을 따로 재서 정합니다.</td></tr>
+<tr><td>16장 하루 프로젝트</td><td>원본 한 건, 답이 있는 질문과 답이 없는 질문을 먼저 정하고 경로 하나를 끝까지 만들어 봅니다.</td></tr>
+</tbody></table></div>
+
+<h3 id="ez-2e" tabindex="-1">문서 유형별 처음 조합</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>문서 유형</th><th>정리할 때 남길 것</th><th>처음 시도할 조합</th></tr></thead>
+<tbody>
+<tr><td>법령·조례·내부 규정</td><td>판본, 시행일, 조·항·호, 정의·부칙·별표</td><td>미리 정리 → 조문 번호로 조회 → XML</td></tr>
+<tr><td>공고·모집 안내</td><td>공고번호, 기간, 자격, 제외 조건, 제출 서류, 정정 범위</td><td>미리 정리 → 번호·날짜로 조회 → JSON. 최신 상태는 RSS·API로 보완</td></tr>
+<tr><td>정책·연구·평가 보고서</td><td>절 제목, 결론과 한계, 근거 표와 각주</td><td>지정한 절 직접 제공 또는 검색 → Markdown. 지표 합계는 SQL</td></tr>
+<tr><td>예산·결산·성과 통계</td><td>기준연도, 표 제목, 행·열, 금액·단위, 합계와 빈칸</td><td>표 파싱 → SQL → CSV·TSV</td></tr>
+<tr><td>업무 절차서·회의록</td><td>단계와 역할, 결정사항, 담당자, 후속 일정</td><td>짧으면 직접 제공 → Markdown. 여러 문서를 비교하면 미리 정리 → JSON</td></tr>
+</tbody></table></div>
+<p class="ez-more"><a href="/rag/context-injection/#2부-context-injection의-다양한-구현-사례">원문 교재 · 2부 구현 사례 16장</a> <a href="/rag/context-injection/#문서에-맞는-포맷-선택표">원문 교재 · 문서에 맞는 포맷 선택표</a></p>
+</section>
+
+<section>
+<h2 id="ez-3" tabindex="-1">3부 검색으로 필요한 것만 골라 넣기</h2>
+<blockquote><p><strong>정확한 말이 있으면 키워드 검색, 다른 말로 물으면 의미 검색, 둘이 섞여 있으면 둘을 함께 씁니다.</strong></p></blockquote>
+<div class="table-scroll"><table>
+<thead><tr><th>방식</th><th>잘 찾는 것</th><th>교재의 예</th></tr></thead>
+<tbody>
+<tr><td>키워드 검색</td><td>사업명·공고번호·전문 용어처럼 정확한 표현</td><td>공고번호 ‘제2025-511호’로 통합공고 찾기</td></tr>
+<tr><td>Fuse.js</td><td>오타가 섞인 입력과 글자가 비슷한 후보</td><td>오타 낸 대회 이름으로 ‘창업경진대회’ 후보 찾기</td></tr>
+<tr><td>FTS(본문 단어 검색)</td><td>긴 본문 속에서 단어가 들어간 문단</td><td>‘정보주체 권리’가 나오는 문단 찾기</td></tr>
+<tr><td>BM25</td><td>찾은 후보를 키워드가 잘 맞는 순서로 정렬</td><td>FTS 결과의 순위 정하기</td></tr>
+<tr><td>시맨틱(의미) 검색</td><td>질문과 문서가 다른 말을 쓸 때 뜻이 가까운 문단</td><td>‘권리를 행사할 수 있게 하는 단계’ → ‘정보주체 권리 보장’</td></tr>
+<tr><td>검색어 확장</td><td>의미 검색 없이, 원문에 있을 법한 말을 덧붙여 다시 키워드 검색</td><td>청년 고용 질문 → ‘청년 일경험 확대’, ‘취업역량 강화’</td></tr>
+<tr><td>하이브리드</td><td>번호·수치는 정확히, 설명 문단은 의미로</td><td>취업자 수 증가 수치와 청년 고용률 설명을 따로 찾기</td></tr>
+</tbody></table></div>
+<h3>고르는 순서</h3>
+<ol>
+<li>문서가 적고 단어가 분명하면 정확 조회나 본문 단어 검색부터 시험합니다.</li>
+<li>다른 표현 때문에 근거를 놓치는 질문이 확인되면 그때 의미 검색을 더합니다.</li>
+<li>두 경로가 같은 근거를 찾으면 출처를 기준으로 한 번만 넣습니다.</li>
+<li>검색 결과 목록을 통째로 넣지 않고, 질문을 뒷받침하는 원문 문단만 골라 출처와 함께 넣습니다.</li>
+</ol>
+<p>검색어를 넓혀도 기간·대상 조건은 유지합니다. 단어가 같다는 이유로 다른 연도의 정책을 합치지 않습니다. 한 자료로 질문 세 개를 적어 보면 고르기 쉽습니다. 「2025년 12월 및 연간 고용동향」에서 제목 찾기는 키워드 검색, 연간 수치 비교는 구조화 조회, 요약 설명은 본문 검색으로 시작합니다.</p>
+<p class="ez-more"><a href="/rag/context-injection/#3부-검색으로-필요한-맥락만-골라-넣기">원문 교재 · 3부 검색</a> <a href="/rag/context-injection/#8장-한-장-요약--검색-방식-선택표">원문 교재 · 검색 방식 선택표</a></p>
+</section>
+
+<section>
+<h2 id="ez-4" tabindex="-1">4부 저장·설정·모델 입력 포맷</h2>
+<blockquote><p><strong>포맷은 찾은 값을 어떤 모양으로 저장하고 넘길지의 문제입니다.</strong> 저장용, 설정용, 모델 입력용을 나눠서 고릅니다.</p></blockquote>
+<div class="table-scroll"><table>
+<thead><tr><th>포맷</th><th>생김새</th><th>주로 쓰는 곳</th><th>교재의 예</th></tr></thead>
+<tbody>
+<tr><td>Markdown</td><td>제목과 문단, 목록</td><td>모델 입력</td><td>개인정보위가 안내한 생성형 AI 생애주기 단계</td></tr>
+<tr><td>JSON</td><td>이름과 값의 묶음</td><td>여러 종류가 섞인 근거의 기본 형식</td><td>공고의 자격·기간·서류를 항목별로</td></tr>
+<tr><td>XML</td><td>겹쳐 쓴 태그</td><td>계층이 있는 문서</td><td>조례 제5조 아래 제1항·제2항</td></tr>
+<tr><td>CSV</td><td>쉼표로 나눈 표</td><td>파일 저장·교환</td><td>월간·연간 취업자 수</td></tr>
+<tr><td>TSV</td><td>탭으로 나눈 표</td><td>조회한 표 행을 모델에</td><td>연령대별 고용률 세 행</td></tr>
+<tr><td>TOON</td><td>열 이름을 한 번만 적는 표</td><td>같은 모양 여러 행을 모델에</td><td>TSV·JSON과 입력 길이 비교</td></tr>
+<tr><td>JSONL</td><td>한 줄에 기록 하나</td><td>파싱 결과 중간 저장</td><td>오류 난 줄만 골라 다시 검사</td></tr>
+<tr><td>TOML</td><td>‘항목 = 값’ 설정</td><td>운영 설정</td><td>연간 요약만 조회한다는 규칙</td></tr>
+<tr><td>YAML</td><td>들여쓰기 설정</td><td>파싱 규칙과 예외</td><td>기관별 접수 기간은 따로 확인한다는 조건</td></tr>
+</tbody></table></div>
+<h3>포맷을 바꿔도 지킬 것</h3>
+<ul>
+<li>단위를 같이 넘깁니다. 천명, %, %p가 빠지면 모델이 값을 잘못 읽습니다.</li>
+<li>표만 넘기지 않고 “출처, 표 이름, 기준 시점, 단위” 같은 설명 한 줄을 함께 넘깁니다.</li>
+<li>화면에 보이는 표시값(28,209)과 계산용 숫자(28209)를 구분해 저장합니다.</li>
+<li>같은 표를 여러 포맷으로 거듭 넣지 않습니다. 입력만 길어집니다.</li>
+<li>TOON 같은 새 포맷은 같은 표를 JSON·TSV와 나란히 넣어 입력 길이와 수치·출처 정확도를 비교한 뒤 정합니다.</li>
+</ul>
+<p class="ez-more"><a href="/rag/context-injection/#4부-저장설정모델-입력에-쓰는-포맷">원문 교재 · 4부 포맷 일곱 가지와 예제</a></p>
+</section>
+
+<section>
+<h2 id="ez-5" tabindex="-1">5부 문서 파싱</h2>
+<blockquote><p><strong>파싱은 문서를 조항·문단·표처럼 다시 찾을 수 있는 단위로 나누고, 단위마다 원문 위치를 붙이는 일입니다.</strong> 미리 정리해 두는 방법(2부)은 모두 파싱에서 시작합니다.</p></blockquote>
+<p>파싱은 두 단계로 봅니다. 먼저 <strong>파일 형식</strong>(PDF·HWPX·DOCX·HWP·TXT)을 보고 글자와 위치를 얻습니다. 다음에 <strong>문서 유형</strong>(조례안·공고·보고서)을 보고 조항·접수 기간·표의 기준연도처럼 남길 항목을 정합니다.</p>
+
+<h3 id="ez-5a" tabindex="-1">파일 형식별로 먼저 할 일</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>파일</th><th>먼저 할 일</th><th>남길 위치</th></tr></thead>
+<tbody>
+<tr><td>글자가 선택되는 PDF</td><td>쪽별 글자와 좌표를 읽고, 두 단 편집·표·각주의 읽는 순서를 확인합니다.</td><td>쪽, 블록 좌표</td></tr>
+<tr><td>스캔 PDF</td><td>글자가 없는 쪽에 문자 인식(OCR)을 적용하고, 숫자·단위·조문 기호는 원본 화면과 대조합니다.</td><td>쪽, 좌표, 검토 상태</td></tr>
+<tr><td>HWPX·DOCX</td><td>문단과 표가 나오는 순서대로 읽습니다.</td><td>문단·표·셀·각주 번호</td></tr>
+<tr><td>HWP</td><td>전용 파서를 쓰거나 HWPX·PDF로 바꿔 읽고, 빠진 표·각주가 없는지 원본과 비교합니다.</td><td>원본과 변환본의 대응</td></tr>
+<tr><td>TXT·Markdown·HTML</td><td>줄을 그대로 읽거나 제목·목록·표 구조를 읽습니다.</td><td>줄 번호, 제목 경로, 표 행·열</td></tr>
+</tbody></table></div>
+
+<h3 id="ez-5b" tabindex="-1">룰베이스와 LLM 추출</h3>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>룰베이스</th><th>LLM 추출</th></tr></thead>
+<tbody>
+<tr><td>방법</td><td>사람이 정한 조건(예: 줄 맨 앞이 ‘제○조(제목)’ 모양)을 프로그램이 반복해서 적용합니다.</td><td>찾을 항목과 돌려받을 형식을 모델에 알려 주고, 값과 그 값이 나온 문장·위치를 함께 받습니다.</td></tr>
+<tr><td>잘 맞는 곳</td><td>같은 양식이 반복되는 법령, 표</td><td>공고마다 ‘접수 마감’, ‘신청서 제출’, ‘증빙자료 접수’처럼 표현이 다른 항목</td></tr>
+<tr><td>주의</td><td>목차, 참조 문장, 부칙의 같은 번호를 새 조문으로 잘못 만들기 쉽습니다.</td><td>모델이 낸 값은 후보입니다. 프로그램이 위치·인용·값을 원문과 대조한 뒤에만 씁니다.</td></tr>
+</tbody></table></div>
+<p>같은 ‘제2조’도 위치에 따라 다르게 처리합니다. 본문의 ‘제2조(정의)’는 새 조문, ‘제2조에 따른 자격’은 다른 조문을 가리키는 참조 문장, 목차의 ‘제2조(정의)’는 목차 항목, 부칙 다음의 ‘제1조(시행일)’은 부칙 범위의 조문입니다.</p>
+<h3>자주 만나는 예외</h3>
+<ul>
+<li>쪽이 바뀌며 문장이 끊깁니다. 이어 붙이고 양쪽 위치를 모두 남깁니다.</li>
+<li>표 머리행이 두 줄이거나 다음 쪽에 반복됩니다. 위아래 머리행을 이어 열 이름을 만듭니다.</li>
+<li>표에 -, 빈칸, 0이 섞여 있습니다. 표 주석에서 뜻을 확인하고, ‘미제출’이면 0으로 합산하지 않습니다.</li>
+<li>스캔본에서 1과 I, 0과 O가 섞입니다. 원본 이미지와 함께 사람이 검토합니다.</li>
+<li>신청 기간과 사업 기간이 한 문단에 나옵니다. 서로 다른 항목으로 저장합니다.</li>
+<li>정정공고가 나옵니다. 바뀐 항목만 정정본에 연결하고 나머지 근거는 그대로 둡니다.</li>
+</ul>
+
+<h3 id="ez-5c" tabindex="-1">실제 비교 · 같은 한글 공고의 다섯 칸</h3>
+<p>행정안전부 창업경진대회 통합공고에 첨부된 한글 파일(HWPX)의 기관별 모집일정 다섯 칸을, 처음 만든 규칙과 로컬 모델(Gemma 3 4B)로 각각 읽었습니다.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>기관과 원문</th><th>규칙</th><th>LLM 후보</th><th>검증 후</th></tr></thead>
+<tbody>
+<tr><td>서울특별시교육청 4.28~6.27</td><td>날짜 범위</td><td>4.28과 6.27</td><td>규칙 결과 사용</td></tr>
+<tr><td>문화체육관광부 5~6월</td><td>검토 대기</td><td>월 범위, 끝값을 6으로 잘라 냄</td><td>제외(원문 끝은 ‘6월’)</td></tr>
+<tr><td>산업통상자원부 4월중순 ~7월중순</td><td>검토 대기</td><td>근사 범위</td><td>원문대로 채택</td></tr>
+<tr><td>인천광역시 4.14~6..</td><td>검토 대기</td><td>끝값을 ‘6..’로 반환</td><td>제외(종료일 확인 불가)</td></tr>
+<tr><td>수원시 5월 말</td><td>검토 대기</td><td>근사 시기 5월 말</td><td>표현 그대로 채택, 종료일은 비움</td></tr>
+</tbody></table></div>
+<p>규칙이 1건을 처리했고, 검증을 거친 LLM 후보가 2건을 보완했으며, 2건은 사람 검토로 남았습니다. 인천광역시처럼 원문에 종료일이 없으면 날짜를 추정하지 않고 “통합공고 표로는 확인할 수 없으니 기관 공고를 확인해야 한다”고 답하게 합니다.</p>
+<p>정리하면 규칙으로 되는 것은 규칙으로 처리하고, 규칙에 걸리지 않는 칸만 모델에 보내며, 반복해서 나오는 표현은 다시 규칙으로 만듭니다.</p>
+<p class="ez-more"><a href="/rag/context-injection/#5부-문서-파싱-실습">원문 교재 · 5부 파싱 실습</a> <a href="/rag/context-injection/#5-5-같은-행안부-hwpx를-룰베이스와-llm으로-비교">원문 교재 · HWPX 비교 실행 코드</a></p>
+</section>
+
+<section>
+<h2 id="ez-6" tabindex="-1">6부 같은 질문으로 비교하고 검증하기</h2>
+<blockquote><p><strong>질문에 든 단서를 보고 찾을 경로를 고르고, 같은 질문으로 여러 경로를 시험해 기록으로 판단합니다.</strong></p></blockquote>
+<div class="table-scroll"><table>
+<thead><tr><th>질문에 이런 단서가 있으면</th><th>프로그램이 먼저 하는 일</th></tr></thead>
+<tbody>
+<tr><td>‘제5조제1항’, ‘표 3’, ‘공고번호 2026-17’</td><td>번호로 정확히 조회합니다. 같은 번호가 여럿이면 문서·판본·기준일을 확인합니다.</td></tr>
+<tr><td>‘2025년 집행액 합계’</td><td>SQL로 연도·사업·표 범위를 정하고 같은 단위로 계산합니다.</td></tr>
+<tr><td>‘이 공고의 요건을 전체 요약’</td><td>짧으면 해당 절을 직접 넣고, 길면 절 단위로 나눠 처리합니다.</td></tr>
+<tr><td>‘시각장애인을 지원하는 사업’</td><td>기간·문서 유형으로 좁혀 키워드 검색을 하고, ‘화면 읽기’처럼 다른 표현 때문에 근거가 부족하면 의미 검색을 더합니다.</td></tr>
+</tbody></table></div>
+<h3>시험할 질문과 기록할 것</h3>
+<ul>
+<li>답이 원문에 있는 질문 외에 <strong>원문에 답이 없는 질문</strong>, <strong>정정 전후 답이 다른 질문</strong>, <strong>표의 한 행이 비어 있는 질문</strong>을 함께 시험합니다.</li>
+<li>질문·공고 판본·모델을 고정한 채 경로마다 찾은 근거, 정답 여부와 인용, 준비에 든 시간, 요청당 비용을 기록합니다.</li>
+<li>틀린 답이 나오면 저장한 근거 → 조회한 근거 → 모델에 실제로 넣은 근거 → 답변 순서로 어디서 틀렸는지 찾습니다.</li>
+</ul>
+<p class="ez-more"><a href="/rag/context-injection/#6부-같은-질문으로-비교하고-검증하기">원문 교재 · 6부 비교와 검증</a></p>
+</section>
+
+<section>
+<h2 id="ez-7" tabindex="-1">부록 A·B</h2>
+<p><strong>부록 A</strong>는 앞에서 다룬 포맷과 조회를 한 예제씩 모은 것입니다. 조례안에서 고지 의무 조항을 찾아 넣기, 보고서 표의 수치를 SQL로 합산하기, 문서 유형별 정책을 TOML·YAML로 관리하기, 같은 고용동향 수치를 Markdown·CSV·TSV·TOON으로 넘기기, 파싱 결과를 JSONL로 저장하기가 들어 있습니다.</p>
+<p><strong>부록 B</strong>는 기존 프로젝트에 적용하는 순서(위치를 남기는 파싱 → 판본과 검색 → 출력과 답변 → 게시와 갱신)와 도입 여부를 판단하는 비교 실험입니다. 비교할 때는 다음을 재고, 도입 기준은 측정 전에 미리 정합니다.</p>
+<ul>
+<li>정답 근거가 실제로 모델에 들어간 비율</li>
+<li>답변 정답률과 인용 일치율</li>
+<li>수치·단위·기준일 정확률</li>
+<li>근거가 없는 질문에 “확인할 수 없다”고 답한 비율</li>
+<li>입력 길이(토큰), 요청당 비용, 응답 시간, 등록·검수에 든 시간</li>
+</ul>
+<p class="ez-more"><a href="/rag/context-injection/#부록-a-포맷과-질의-예제">원문 교재 · 부록 A</a> <a href="/rag/context-injection/#부록-b-프로젝트-적용과-비교-실험">원문 교재 · 부록 B</a></p>
+</section>
+
+<section>
+<h2 id="ez-8" tabindex="-1">한 장 정리</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>이런 상황이면</th><th>이 방법부터</th><th>넘기는 모양</th></tr></thead>
+<tbody>
+<tr><td>문서 하나를 이미 골랐고 길지 않다</td><td>직접 넣기</td><td>Markdown</td></tr>
+<tr><td>번호·날짜·지표로 묻는 질문이 반복된다</td><td>미리 정리 + 구조화 조회</td><td>JSON</td></tr>
+<tr><td>법령의 조·항·호를 묻는다</td><td>조문 번호로 조회</td><td>XML</td></tr>
+<tr><td>표 수치나 합계를 묻는다</td><td>표 파싱 + SQL 계산</td><td>CSV·TSV</td></tr>
+<tr><td>지금 상태(최신 공고·현행 법령)가 필요하다</td><td>RSS·API·MCP로 그때 가져오기</td><td>JSON</td></tr>
+<tr><td>어느 문서인지 모르거나 다른 말로 묻는다</td><td>키워드 검색, 부족하면 의미 검색 추가</td><td>찾은 문단 + 출처</td></tr>
+</tbody></table></div>
+<p>어떤 방법을 쓰든 모델에 넣는 근거에는 <strong>출처, 기준 시점, 단위</strong>를 함께 붙이고, 원문에 없는 값은 채우지 않습니다.</p>
+<p class="ez-more"><a href="/rag/context-injection/">원문 교재 처음부터 읽기</a></p>
+</section>
+
+      </article>
+    </div>
+  </main>
+
+  <script type="module" src="/rag/context-injection/ci.js?v=2"></script>
+</body>
+</html>

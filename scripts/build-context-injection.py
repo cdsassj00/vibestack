@@ -24,7 +24,7 @@ lede = re.search(r'<p class="lede">(.*?)</p>', cover, re.S).group(1)
 head = (ROOT / 'rag/index.html').read_text(encoding='utf-8').split('<main id="top">')[0]
 head = re.sub(r'<title>[^<]*</title>', '<title>Context Injection 맥락주입 교재 - VibeStack</title>', head)
 head = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="리더와 기관을 위한 맥락주입 AI 방법론. 공공문서로 배우는 맥락주입·RAG 검색·포맷·파싱 실습 교재">', head)
-head = head.replace('<link rel="stylesheet" href="/ref/ref.css?v=1">', '<link rel="stylesheet" href="/rag/context-injection/ci.css?v=1">')
+head = head.replace('<link rel="stylesheet" href="/ref/ref.css?v=1">', '<link rel="stylesheet" href="/rag/context-injection/ci.css?v=2">')
 head = head.replace('<body class="page-ref">', '<body class="page-ref page-ci">')
 assert 'ci.css' in head and 'page-ci' in head and 'data-site-nav="rag"' in head
 
@@ -37,6 +37,7 @@ page = head + f'''  <main id="top">
         <h1 class="hero-title">Context Injection<br><span class="hero-title-accent">맥락주입 교재</span></h1>
         <p class="hero-sub">{sub}. {lede}</p>
         <p class="ci-scope">{scope}</p>
+        <p class="ci-scope"><a class="ci-switch" href="/rag/context-injection/easy/">코드 없이 쉽게 읽기</a></p>
       </div>
     </section>
 
@@ -54,7 +55,7 @@ page = head + f'''  <main id="top">
     </div>
   </main>
 
-  <script type="module" src="/rag/context-injection/ci.js?v=1"></script>
+  <script type="module" src="/rag/context-injection/ci.js?v=2"></script>
 </body>
 </html>
 '''
