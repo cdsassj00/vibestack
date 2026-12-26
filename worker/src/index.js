@@ -14,6 +14,15 @@ import { MOTION_SERVER } from './motion-mcp.js';
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+    // OpenAI 앱 심사용 도메인 소유 확인. 값은 Worker 비밀값 OPENAI_APPS_CHALLENGE 에만 둔다.
+    if (pathname === '/.well-known/openai-apps-challenge' && env.OPENAI_APPS_CHALLENGE) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+      }
+      return new Response(request.method === 'HEAD' ? null : env.OPENAI_APPS_CHALLENGE, {
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+      });
+    }
     if (pathname === '/motion-plan') return handleMotion(request, env);
     if (pathname === '/mcp' || pathname === '/mcp/') return handleMcp(request, env);
     if (pathname === '/motion-mcp' || pathname === '/motion-mcp/') return handleMcp(request, env, MOTION_SERVER);

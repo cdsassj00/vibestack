@@ -2,10 +2,17 @@
 # 배포: GitHub Actions의 worker-deploy 워크플로(main 머지 시 자동) 또는 이 폴더에서 npx wrangler deploy
 # 비밀값(대시보드 Settings → Variables and Secrets 또는 npx wrangler secret put 이름):
 #   OPENROUTER_API_KEY  /ai 가 OpenRouter를 부를 때 쓰는 키 (없으면 /ai 는 503)
+#   OPENAI_APPS_CHALLENGE  OpenAI 앱 심사용 도메인 소유 확인 값 (/.well-known/openai-apps-challenge)
 #   MCP_TOKEN           넣으면 /mcp 는 이 키를 가진 요청만 받는다 (비우면 누구나 읽기 가능)
 name = "vibestack"
 main = "src/index.js"
 compatibility_date = "2026-09-01"
+
+# 심사에 제출한 안내·정책 문서와 시연 영상 (guide·privacy·support·terms.txt, review/). 제출본 그대로이므로 고치지 않는다.
+[assets]
+directory = "./public"
+html_handling = "none"
+not_found_handling = "none"
 
 [vars]
 SITE_URL = "https://ag-firebase-board-2026.web.app"
