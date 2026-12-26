@@ -1,0 +1,111 @@
+{
+  "about": "배포 관문(tests/worker-release-gate.mjs)의 기준값. 심사에 제출한 내용이므로 재제출할 때만 바꾼다.",
+  "source": {
+    "curriculum": "Worker 버전 f4db1ec7-7be7-4685-96d4-c0fc1a59cafd (원본 커밋 991059f)",
+    "motion": "PR #40, 커밋 ec64562, Worker 버전 798b454a-e63e-4c20-95ec-8339b00bf21d"
+  },
+  "site_url": "https://ag-firebase-board-2026.web.app",
+  "endpoints": {
+    "/mcp": {
+      "serverInfo": {
+        "name": "vibestack",
+        "title": "VibeStack 교육과정 데이터",
+        "version": "1.2.1"
+      },
+      "instructions_sha256": "36bc66742842854d2a16d97f14bfa338cf1964ceb1757e61690cf6633313974e",
+      "tools": [
+        "design_course",
+        "search_modules",
+        "get_module",
+        "find_practices",
+        "get_design_guide",
+        "get_matrix",
+        "list_presets",
+        "check_course",
+        "lookup_term",
+        "recommend_stack"
+      ],
+      "tools_sha256": "0c240d94d2abd938ce59a1cbb042811841393a2c990ee38260f0adaebc633fe0"
+    },
+    "/motion-mcp": {
+      "serverInfo": {
+        "name": "vibestack-motion",
+        "title": "VibeStack 모션그래픽",
+        "version": "1.0.0"
+      },
+      "instructions_sha256": "8d472ddd1d074dd9508457f3be34768a4c71cb7e7c5f1155210e9d08d3e57ed4",
+      "tools": [
+        "make_motion",
+        "search_effects",
+        "read_motion"
+      ],
+      "tools_sha256": "863eca210c9bc27286c09804d8fe90161f36542b40ae1f0ee24efe6a5e3fde0e"
+    }
+  },
+  "submitted_urls": {
+    "/guide.txt": {
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 3772,
+      "sha256": "15d03bbd4c3cdb922318eff06ad441b684d710b1beae87f5b0fa5c7d16359d90",
+      "headers": {
+        "cache-control": "public, max-age=300",
+        "x-content-type-options": "nosniff"
+      }
+    },
+    "/privacy.txt": {
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 6021,
+      "sha256": "b420fc7fcd31294a09e76a966e9a0dad4bdd504f0c166f4f5a5dfebf1bc42bec",
+      "headers": {
+        "cache-control": "public, max-age=300",
+        "x-content-type-options": "nosniff"
+      }
+    },
+    "/support.txt": {
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 2346,
+      "sha256": "d4094802efc07afb5ed7756068c512f212d463431720fbcf1eddc90481297530",
+      "headers": {
+        "cache-control": "public, max-age=300",
+        "x-content-type-options": "nosniff"
+      }
+    },
+    "/terms.txt": {
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 3580,
+      "sha256": "832791a5e2fc948a8435f7ad09fff1e09b4833dcd756ac877952fddfec02fcf8",
+      "headers": {
+        "cache-control": "public, max-age=300",
+        "x-content-type-options": "nosniff"
+      }
+    },
+    "/review/vibestack-121.mp4": {
+      "content_type": "video/mp4",
+      "bytes": 1052212,
+      "sha256": "85f804a01623ec9ba4c9c8403f8cf03c8d6107790f0e53c0ce2f99f0c0a85a51",
+      "headers": {
+        "cache-control": "public, max-age=300",
+        "x-robots-tag": "noindex, nofollow"
+      }
+    }
+  },
+  "headers_file_sha256": "74262793e495878e636898eb416a7864ad4dd46169450c0e42c8269640c1749e",
+  "domain_challenge": {
+    "path": "/.well-known/openai-apps-challenge",
+    "sha256": "89f7a997bcabc1177e1d192000f97ea3ffcc5e339d486f0237bfb7932ec1c8f5"
+  },
+  "other_routes": [
+    "/ai",
+    "/agent",
+    "/motion-plan"
+  ],
+  "original_fixtures": {
+    "commit": "e0e5b8bdb180757c2ec41341dff9361060fda842",
+    "note": "저장소의 LF 바이트 기준 해시. provenance.json 의 해시는 PC 원본 바이트 기준이다.",
+    "sha256": {
+      "remote.json": "c6adc7b07d2656210297d931f60ffe48c346e749f7f0c67040e5804fb5e664a1",
+      "constraints.json": "5aa86321301a0b61062e3aa690ce4bd4a70a0930421245d87ca64c403557c1cb",
+      "validation.json": "09dccc0f36273495f567e0087586eb7c5b975f8b3011282b44183452cc4050d6"
+    }
+  }
+}

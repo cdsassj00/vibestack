@@ -1,0 +1,1815 @@
+{
+  "endpoint": "https://vibestack.sjshin.workers.dev/mcp",
+  "checked_at": "2026-12-25T12:03:34.4121358+09:00",
+  "tools": [
+    {
+      "name": "design_course",
+      "title": "AI 교육과정 설계",
+      "description": "AI 교육과정(생성형 AI 업무활용, 바이브코딩으로 업무 도구·웹앱 만들기)을 설계합니다. 사용자의 요청 문장을 request에 그대로 넣으면 기간·대상·경험 수준·인터넷 사용 가능 여부·주제를 읽어 일차별(또는 특강 시간별) 교육 내용, 실습 과제, 산출물, 표, 과정표 링크를 한 번에 돌려줍니다. \"공무원 3일 AI 교육 짜 줘\", \"홍보팀 2시간 특강\", \"인터넷 안 되는 기관 실습\" 같은 요청에 먼저 씁니다. 결과의 understood를 보고 틀린 부분만 인자로 고쳐 다시 부릅니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "description": "사용자의 요청 문장을 그대로 넣습니다. 예: \"조달청 직원 대상 3일 AI 챔피언 과정, 계약·법령 업무 중심, 내부망 사용\""
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "교육 일수. request에서 읽은 값보다 우선합니다"
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "총 교육 시간. 4시간 이하면 특강 한 회차로 구성합니다"
+          },
+          "internet": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "partial"
+            ],
+            "description": "교육장·업무 PC에서 ChatGPT 같은 외부 AI 서비스를 쓸 수 있는지. yes 가능, no 불가(폐쇄망·내부망), partial 일부만(망분리 기관 등)"
+          },
+          "experience": {
+            "type": "string",
+            "enum": [
+              "none",
+              "chat",
+              "working",
+              "coding",
+              "developer"
+            ],
+            "description": "교육생 경험. none AI 처음, chat 챗GPT 등을 써 봄, working 업무에 이미 활용, coding 코드를 조금 다룸, developer 개발·전산 담당"
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "use",
+              "build_tools",
+              "build_apps"
+            ],
+            "description": "교육 목표. use 업무에 AI 활용(기본), build_tools AI가 짜 준 코드로 업무 자동화 도구 만들기, build_apps 바이브코딩으로 웹앱·서비스 만들기"
+          },
+          "audience": {
+            "type": "string",
+            "description": "대상 기관·직무. 예: \"보건소 민원 담당\", \"시청 홍보팀\""
+          },
+          "topic": {
+            "type": "string",
+            "description": "중점 업무·주제. 예: \"보고서, 회의록, 엑셀 집계\""
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "꼭 넣을 모듈 id(이전 결과에서 본 id)"
+          },
+          "exclude": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "뺄 모듈 id"
+          },
+          "name": {
+            "type": "string",
+            "description": "과정 이름"
+          },
+          "examples_per_module": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "description": "교육 내용마다 돌려줄 실습 과제 수(기본 3)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "AI 교육과정 설계",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_modules",
+      "title": "역량 모듈 검색",
+      "description": "AI 교육 내용(역량 모듈)을 주제나 도구 이름으로 찾아 관련도 순으로 돌려줍니다. \"회의록 AI 교육 내용\", \"NotebookLM 가르치는 과목\", \"인터넷 안 되는 곳에서 할 수 있는 실습\"처럼 과정 전체가 아니라 교육 내용을 고를 때 씁니다. query만 넣어도 됩니다. 인터넷 불가·폐쇄망 같은 말이 들어가면 폐쇄망에서 가능한 것만 돌려줍니다. 상세는 get_module에 ids로 한 번에 요청합니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "검색어. 모듈 이름·키워드·도구·설명·실습 예시·사례에서 찾습니다. 예: \"계약서 비교\", \"회의록 HWPX\", \"NotebookLM\""
+          },
+          "board": {
+            "type": "string",
+            "enum": [
+              "work",
+              "vibe"
+            ],
+            "description": "work = AI 업무활용 보드(업무 영역 × AI 활용 방법 L1~L4), vibe = AI 바이브코딩 보드(만드는 방식 × 구조 단계 S1~S5). 비우면 두 보드 모두(보통 비워 둡니다)"
+          },
+          "column": {
+            "type": "string",
+            "description": "열 키. work: O 공통, R 리서치, D 문서, C 콘텐츠, A 데이터, P 업무처리. vibe: O 공통, C 챗 AI 결과물, G 앱 생성 서비스, N 에이전트 서비스, K 코딩에이전트"
+          },
+          "row": {
+            "type": "integer",
+            "description": "행 번호. work는 1~4(L1 대화형·L2 위임형·L3 제작형·L4 구축형), vibe는 1~5(S1~S5)"
+          },
+          "max_grade": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "난이도 상한. 1 입문 2 기초 3 중급 4 심화 5 프로젝트"
+          },
+          "track": {
+            "type": "string",
+            "description": "대상 직무 키 또는 이름. work: 공·서·정·재·홍·민·연·전, vibe: 공·초·현·강·전·개"
+          },
+          "tool": {
+            "type": "string",
+            "description": "도구 이름으로 거르기. 예: NotebookLM, Python, Ollama"
+          },
+          "network": {
+            "type": "string",
+            "enum": [
+              "closed",
+              "external",
+              "all"
+            ],
+            "description": "closed = 폐쇄망에서 쓸 수 있는 모듈만(외부망 필요 제외), external = 외부망 필요 모듈만"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "최대 개수(기본 15)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "역량 모듈 검색",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_module",
+      "title": "역량 모듈 상세",
+      "description": "교육 내용(모듈)의 상세를 돌려줍니다. 설명, 실습 과제 전체, 산출물, 도구, 대상 직무, 공공·민간 적용 사례, 인터넷이 안 될 때의 대안, 다음 단계로 배울 내용이 들어 있습니다. id는 design_course·search_modules 결과에 있습니다. 여러 개는 ids로 한 번에(최대 12개) 요청합니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "모듈 id 하나. 예: D15, R2, VK10"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "description": "모듈 id 여러 개"
+          }
+        }
+      },
+      "annotations": {
+        "title": "역량 모듈 상세",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "find_practices",
+      "title": "실습 예시·적용 사례 찾기",
+      "description": "실습 과제 약 1,000개와 공공기관·기업 AI 적용 사례에서 주제에 맞는 것을 찾습니다. \"계약서 검토 실습 과제\", \"민원 업무 AI 적용 사례\", \"예산 엑셀 실습\"처럼 과제나 사례가 필요할 때 씁니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "주제 낱말. 예: \"계약서 비교\", \"민원 답변\", \"예산 엑셀\""
+          },
+          "board": {
+            "type": "string",
+            "enum": [
+              "work",
+              "vibe"
+            ],
+            "description": "work = AI 업무활용 보드(업무 영역 × AI 활용 방법 L1~L4), vibe = AI 바이브코딩 보드(만드는 방식 × 구조 단계 S1~S5). 비우면 두 보드 모두"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "examples",
+              "cases",
+              "all"
+            ],
+            "description": "examples 실습 예시, cases 공공·민간 사례, all 둘 다(기본)"
+          },
+          "network": {
+            "type": "string",
+            "enum": [
+              "closed",
+              "all"
+            ],
+            "description": "closed = 폐쇄망에서 쓸 수 있는 모듈의 항목만"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40,
+            "description": "최대 개수(기본 20)"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "annotations": {
+        "title": "실습 예시·적용 사례 찾기",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_design_guide",
+      "title": "과정 설계 기준",
+      "description": "이 교육 체계의 기준을 설명합니다. 결과에 나오는 L1~L4(AI를 쓰는 방법 4단계: 대화창·전용 서비스·AI가 짜 준 코드 실행·코딩에이전트로 구축), S1~S5(만든 프로그램의 구조 단계), 난이도, 인터넷 표기, 과정 배치 원칙의 뜻을 사용자에게 설명할 때 씁니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "enum": [
+              "work",
+              "vibe"
+            ],
+            "description": "work = AI 업무활용 보드(업무 영역 × AI 활용 방법 L1~L4), vibe = AI 바이브코딩 보드(만드는 방식 × 구조 단계 S1~S5). 비우면 두 보드 모두"
+          }
+        }
+      },
+      "annotations": {
+        "title": "과정 설계 기준",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_matrix",
+      "title": "매트릭스 구조",
+      "description": "교육 내용 전체 목록을 업무 영역 × AI 활용 방법 표(또는 만드는 방식 × 구조 단계 표)로 돌려줍니다. \"어떤 교육 내용이 있어?\"처럼 전체를 훑을 때 씁니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "enum": [
+              "work",
+              "vibe"
+            ],
+            "description": "work = AI 업무활용 보드(업무 영역 × AI 활용 방법 L1~L4), vibe = AI 바이브코딩 보드(만드는 방식 × 구조 단계 S1~S5)"
+          }
+        },
+        "required": [
+          "board"
+        ]
+      },
+      "annotations": {
+        "title": "매트릭스 구조",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_presets",
+      "title": "예시 과정",
+      "description": "미리 만들어 둔 예시 과정(전 직원 입문 1일, 폐쇄망 기관 2일, 업무 도구 만들기 2일, 바이브코딩 입문 등)을 돌려줍니다. \"예시 과정 보여 줘\"에 씁니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "enum": [
+              "work",
+              "vibe"
+            ],
+            "description": "work = AI 업무활용 보드(업무 영역 × AI 활용 방법 L1~L4), vibe = AI 바이브코딩 보드(만드는 방식 × 구조 단계 S1~S5)"
+          }
+        },
+        "required": [
+          "board"
+        ]
+      },
+      "annotations": {
+        "title": "예시 과정",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "check_course",
+      "title": "과정표 검사",
+      "description": "design_course 결과에서 교육 내용을 바꾸거나 옮긴 과정표를 검사합니다. 없는 id, 인터넷이 안 되는 기관에 외부 서비스 실습, 중복, 빈 시간, 반나절에 너무 많은 내용, 일수를 확인하고 표와 과정표 링크를 돌려줍니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "enum": [
+              "work",
+              "vibe"
+            ],
+            "description": "work = AI 업무활용 보드(업무 영역 × AI 활용 방법 L1~L4), vibe = AI 바이브코딩 보드(만드는 방식 × 구조 단계 S1~S5)"
+          },
+          "network": {
+            "type": "string",
+            "enum": [
+              "external",
+              "closed",
+              "mixed"
+            ],
+            "description": "교육 대상 기관의 망 환경. external 외부망(인터넷 가능), closed 폐쇄망·업무망(외부 AI 서비스 못 씀), mixed 둘 다 있음"
+          },
+          "expected_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "과정 일수. 주면 days 길이와 비교합니다."
+          },
+          "name": {
+            "type": "string",
+            "description": "과정 이름(보드 링크에 들어갑니다)"
+          },
+          "days": {
+            "type": "array",
+            "description": "일차별 배치",
+            "items": {
+              "type": "object",
+              "properties": {
+                "am": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "pm": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "board",
+          "days"
+        ]
+      },
+      "annotations": {
+        "title": "과정표 검사",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "lookup_term",
+      "title": "바이브코딩 용어·오류 사전",
+      "description": "바이브코딩 용어 100개와 자주 보는 오류 메시지 26개에서 찾습니다. 뜻, 언제 나오는지, AI에게 말할 문장, 관련 용어, 관련 교육 모듈을 돌려줍니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "용어나 오류 메시지 일부. 예: CORS, 환경변수, ModuleNotFoundError"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "term",
+              "error",
+              "all"
+            ],
+            "description": "기본 all"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "최대 개수(기본 5)"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "annotations": {
+        "title": "바이브코딩 용어·오류 사전",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "recommend_stack",
+      "title": "바이브코딩 스택 진단",
+      "description": "만들 프로그램의 조건을 받아 구조 단계(S1~S5), 만드는 방식, 기술 조합, 주의할 점, 관련 교육 모듈, 시작 프롬프트를 돌려줍니다. VibeStack 메인 페이지의 규칙 기반 진단과 같은 결과입니다. 모르는 항목은 비워 두면 기본값으로 판정합니다.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "answers": {
+            "type": "object",
+            "description": "질문 키별 선택값",
+            "properties": {
+              "what": {
+                "type": "string",
+                "enum": [
+                  "web",
+                  "file",
+                  "collect",
+                  "chat",
+                  "desktop"
+                ],
+                "description": "무엇을 만듭니까? web=웹 화면 도구, file=문서·엑셀 파일 처리, collect=데이터 수집·알림, chat=AI 챗봇·질의응답, desktop=설치형 PC 프로그램"
+              },
+              "who": {
+                "type": "string",
+                "enum": [
+                  "me",
+                  "team",
+                  "public"
+                ],
+                "description": "누가 씁니까? me=나 혼자, team=부서·기관 내부, public=외부 공개"
+              },
+              "store": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "local",
+                  "shared"
+                ],
+                "description": "입력한 데이터를 저장합니까? none=저장하지 않음, local=내 브라우저·PC에만 저장, shared=여러 사람이 함께 저장·조회"
+              },
+              "login": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ],
+                "description": "로그인이 필요합니까? yes=필요함, no=필요 없음"
+              },
+              "data": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "open",
+                  "key",
+                  "internal"
+                ],
+                "description": "외부 데이터를 불러옵니까? none=불러오지 않음, open=키 없는 공개 데이터, key=인증키가 필요한 API, internal=기관 내부 시스템·DB"
+              },
+              "ai": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "gen",
+                  "docs",
+                  "tools"
+                ],
+                "description": "AI 기능을 넣습니까? none=넣지 않음, gen=요약·분류·생성, docs=내 문서를 근거로 답하기, tools=AI가 도구·시스템을 호출"
+              },
+              "net": {
+                "type": "string",
+                "enum": [
+                  "ext",
+                  "closed"
+                ],
+                "description": "어떤 망에서 씁니까? ext=외부망(인터넷 가능), closed=폐쇄망·내부망"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "C",
+                  "G",
+                  "N",
+                  "K",
+                  "auto"
+                ],
+                "description": "어떤 방식으로 만들 생각입니까? C=챗 AI 결과물, G=앱 생성 서비스, N=에이전트 서비스, K=코딩에이전트, auto=아직 정하지 않음"
+              }
+            }
+          },
+          "note": {
+            "type": "string",
+            "description": "추가 요구사항(시작 프롬프트에 들어갑니다)"
+          }
+        },
+        "required": [
+          "answers"
+        ]
+      },
+      "annotations": {
+        "title": "바이브코딩 스택 진단",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "cases": [
+    {
+      "isError": false,
+      "tool": "design_course",
+      "case": "P1",
+      "data": {
+        "name": "생성형 AI 업무활용 교육과정 (2일)",
+        "understood": {
+          "duration": "2일(하루 오전·오후, 반나절 3~4시간) — 12시간 기준",
+          "internet": "외부 AI 서비스 사용 불가(폐쇄망·내부망) — 로컬·기관 AI 중심",
+          "experience": "챗 AI를 써 본 정도",
+          "goal": "AI가 짜 준 코드로 업무 도구 만들기",
+          "audience": "전 직원",
+          "topic_words": [
+            "가상",
+            "시청",
+            "폐쇄망",
+            "엑셀",
+            "집계",
+            "및",
+            "업무자동화"
+          ],
+          "level": "제작: AI가 짜 준 코드로 업무 도구 만들기",
+          "guessed": [
+            "audience"
+          ],
+          "how_to_fix": "틀린 항목만 days·hours·internet·experience·goal·audience·topic 인자로 넣어 다시 부릅니다."
+        },
+        "sessions": [
+          {
+            "day": 1,
+            "morning": [
+              {
+                "id": "O2",
+                "title": "보안 경계와 컨텍스트 설계",
+                "what": "AI에게 보여줄 정보와 보여주지 않을 정보를 나누고, 외부 서비스 사용과 폐쇄망 반입 기준을 정합니다.",
+                "how": "AI 대화창에서 묻고 맡기기 (L1)",
+                "area": "공통 기반",
+                "difficulty": "입문",
+                "internet": "폐쇄망에서도 가능",
+                "tools": [
+                  "ChatGPT",
+                  "Claude",
+                  "Excel"
+                ],
+                "practice": [
+                  "개인정보를 가상값으로 바꾼 실습자료 만들기"
+                ],
+                "output": "자료 등급별 AI 사용 판단표"
+              },
+              {
+                "id": "O11",
+                "title": "LLM이 잘하는 일: 추출·조합·변환",
+                "what": "에이전트나 코드 없이 LLM 자체가 잘하는 일을 익힙니다. 텍스트에서 정보를 뽑고, 흩어진 정보를 논리적으로 조합하고, 근거를 찾고, 문체·외국어·코드 언어를 바꾸고, 이미지를 읽고 만드는 기본기입니다.",
+                "how": "AI 대화창에서 묻고 맡기기 (L1)",
+                "area": "공통 기반",
+                "difficulty": "입문",
+                "internet": "폐쇄망에서도 가능",
+                "tools": [
+                  "ChatGPT",
+                  "Claude",
+                  "Gemini",
+                  "로컬 SLM"
+                ],
+                "practice": [
+                  "코드 언어 번역: 엑셀 수식↔VBA↔Python↔SQL"
+                ],
+                "output": "추출표, 교정본, 번역본, 코드 변환본"
+              },
+              {
+                "id": "O8",
+                "title": "개발환경 기초: 터미널·폴더·Git",
+                "what": "AI가 짜준 코드를 직접 실행하는 데 필요한 기본기입니다. 폴더와 경로, CMD·PowerShell 명령, VS Code, Python·Node.js 설치, Git으로 되돌리기까지 다룹니다.",
+                "how": "AI가 짜준 코드로 도구 만들기 (L3)",
+                "area": "공통 기반",
+                "difficulty": "기초",
+                "internet": "폐쇄망에서도 가능",
+                "tools": [
+                  "CMD",
+                  "PowerShell",
+                  "VS Code",
+                  "Python",
+                  "Node.js",
+                  "Git"
+                ],
+                "practice": [
+                  "Python·Node.js 설치와 버전 확인, 가상환경"
+                ],
+                "output": "실행 가능한 실습 폴더"
+              }
+            ],
+            "afternoon": [
+              {
+                "id": "D15",
+                "title": "AI API로 문서·녹음 일괄 처리",
+                "what": "AI가 준 코드를 붙여 넣어 폴더의 문서 수백 건을 API로 요약·분류·초안 작성하고, 녹음 파일은 Whisper로 한 번에 전사합니다. 결과는 표나 문서 파일로 저장하고, 폐쇄망에서는 로컬 모델로 같은 코드를 씁니다.",
+                "how": "AI가 짜준 코드로 도구 만들기 (L3)",
+                "area": "문서 작성·편집",
+                "difficulty": "기초",
+                "internet": "폐쇄망에서도 가능",
+                "tools": [
+                  "Google Colab",
+                  "Python",
+                  "OpenRouter",
+                  "Gemini API",
+                  "Whisper",
+                  "Ollama"
+                ],
+                "practice": [
+                  "같은 코드를 로컬 Whisper·Ollama로 바꿔 폐쇄망에서 실행 (반입)"
+                ],
+                "output": "요약·분류 결과표, 전사본 묶음"
+              },
+              {
+                "id": "R5",
+                "title": "오프라인 문서 검색 도구 만들기",
+                "what": "기관 문서목록·본문·회의록을 인터넷 없이 검색하는 도구를 만듭니다.",
+                "how": "AI가 짜준 코드로 도구 만들기 (L3)",
+                "area": "리서치·지식검색",
+                "difficulty": "중급",
+                "internet": "폐쇄망에서도 가능",
+                "tools": [
+                  "HTML·JS",
+                  "Fuse.js",
+                  "SQLite",
+                  "Python"
+                ],
+                "practice": [
+                  "기관명·약어 오프라인 검색창"
+                ],
+                "output": "오프라인 검색 도구"
+              },
+              {
+                "id": "D4",
+                "title": "문서 파일 일괄 처리",
+                "what": "AI가 짜준 코드로 PDF·Word·Excel·PPT 문서를 한꺼번에 추출·변환·생성합니다.",
+                "how": "AI가 짜준 코드로 도구 만들기 (L3)",
+                "area": "문서 작성·편집",
+                "difficulty": "중급",
+                "internet": "폐쇄망에서도 가능",
+                "tools": [
+                  "Python",
+                  "VBA",
+                  "PowerShell",
+                  "Office",
+                  "Ollama"
+                ],
+                "practice": [
+                  "로컬 LLM API로 문서 일괄 요약 (반입)"
+                ],
+                "output": "일괄 처리 스크립트, 결과 문서"
+              }
+            ]
+          },
+          {
+            "day": 2,
+            "morning": [
+              {
+                "id": "C13",
+                "title": "로컬 이미지 생성과 일괄 편집",
+                "what": "외부 서비스에 자료를 올릴 수 없을 때 PC에 이미지 생성 모델을 설치해 삽화를 만들고, AI가 짜준 코드로 배경 제거·규격 변환·대체 텍스트 작성을 일괄 처리합니다.",
+                "how": "AI가 짜준 코드로 도구 만들기 (L3)",
+                "area": "콘텐츠 제작",
+                "difficulty": "중급",
+                "internet": "외부에서 준비 후 내부로 반입",
+                "tools": [
+                  "ComfyUI",
+                  "Stable Diffusion",
+                  "rembg",
+                  "Python",
+                  "Pillow"
+                ],
+                "practice": [
+                  "이미지 생성 모델과 실행 도구 반입·설치 (반입)"
+                ],
+                "output": "로컬 이미지 생성 환경, 일괄 편집 스크립트"
+              },
+              {
+                "id": "A4",
+                "title": "Python 데이터 정제·분석",
+                "what": "AI가 짜준 pandas 코드로 정제·통합·점검하고, 텍스트 의견을 분류합니다.",
+                "how": "AI가 짜준 코드로 도구 만들기 (L3)",
+                "area": "데이터 분석",
+                "difficulty": "중급",
+                "internet": "폐쇄망에서도 가능",
+                "tools": [
+                  "Python",
+                  "pandas",
+                  "SQLite",
+                  "로컬 SLM"
+                ],
+                "practice": [
+                  "월별 Excel 통합대장·부서별 집계"
+                ],
+                "output": "정제 데이터, 점검 보고서"
+              },
+              {
+                "id": "A10",
+                "title": "BI 대시보드와 AI 분석",
+                "what": "Power BI·Looker Studio로 데이터를 연결해 대시보드를 만들고, 측정값 식과 해석을 AI에게 도움받습니다.",
+                "how": "AI가 짜준 코드로 도구 만들기 (L3)",
+                "area": "데이터 분석",
+                "difficulty": "중급",
+                "internet": "폐쇄망에서도 가능",
+                "tools": [
+                  "Power BI",
+                  "Looker Studio",
+                  "Power Query",
+                  "Excel"
+                ],
+                "practice": [
+                  "Excel 여러 파일을 연결한 실적 대시보드"
+                ],
+                "output": "운영 대시보드"
+              }
+            ],
+            "afternoon": [
+              {
+                "id": "P10",
+                "title": "Office VBA 업무 도구",
+                "what": "Excel·Word·Outlook을 VBA로 연결해 입력폼, 서식 자동 채우기, 메일 일괄 작성 같은 사무용 도구를 만듭니다. 따로 설치할 것이 없어 폐쇄망에서도 바로 씁니다.",
+                "how": "AI가 짜준 코드로 도구 만들기 (L3)",
+                "area": "업무처리·연계",
+                "difficulty": "중급",
+                "internet": "폐쇄망에서도 가능",
+                "tools": [
+                  "VBA",
+                  "Excel",
+                  "Word",
+                  "Outlook"
+                ],
+                "practice": [
+                  "Excel 입력폼(UserForm)으로 대장 입력"
+                ],
+                "output": "매크로 통합 문서"
+              },
+              {
+                "id": "P9",
+                "title": "노코드 워크플로우 자동화",
+                "what": "n8n·Make·Power Automate로 메일·시트·메신저·폼을 코드 없이 연결해 알림·취합·전달을 자동화합니다. n8n 자체 설치와 Power Automate Desktop은 내부망에서도 씁니다.",
+                "how": "AI가 짜준 코드로 도구 만들기 (L3)",
+                "area": "업무처리·연계",
+                "difficulty": "중급",
+                "internet": "폐쇄망에서도 가능",
+                "tools": [
+                  "n8n",
+                  "Make",
+                  "Power Automate",
+                  "Zapier"
+                ],
+                "practice": [
+                  "n8n 내부망 설치 운영 (반입)"
+                ],
+                "output": "자동화 워크플로우"
+              },
+              {
+                "id": "A12",
+                "title": "AI 모델로 대량 텍스트 분석",
+                "what": "민원·설문·의견 수천 건을 AI가 준 Python 코드로 모델에 보내 분류·요약·쟁점을 추출합니다. 외부망은 API로, 비공개 자료와 폐쇄망은 로컬 모델로 같은 코드를 씁니다.",
+                "how": "AI가 짜준 코드로 도구 만들기 (L3)",
+                "area": "데이터 분석",
+                "difficulty": "심화",
+                "internet": "폐쇄망에서도 가능",
+                "tools": [
+                  "Ollama",
+                  "LM Studio",
+                  "OpenRouter",
+                  "Gemini API",
+                  "Jev",
+                  "Python"
+                ],
+                "practice": [
+                  "로컬 모델 반입과 성능·속도 비교"
+                ],
+                "output": "분류 결과표, 분석 보고서"
+              }
+            ]
+          }
+        ],
+        "check": {
+          "ok": true,
+          "problems": []
+        },
+        "notes": [],
+        "table_markdown": "| 일차 | 오전 | 오후 |\n|---|---|---|\n| 1일차 | O2 보안 경계와 컨텍스트<br>O11 LLM이 잘하는 일<br>O8 개발환경 기초 | D15 API 문서·녹음 처리<br>R5 오프라인 문서 검색<br>D4 문서 파일 일괄 처리 |\n| 2일차 | C13 로컬 이미지 생성<br>A4 Python 데이터 분석<br>A10 BI 대시보드 | P10 VBA 업무 도구<br>P9 노코드 워크플로우<br>A12 AI 대량 텍스트 분석 |",
+        "board_url": "https://ag-firebase-board-2026.web.app/curriculum/#plan=O2,O11,O8;D15,R5,D4/C13,A4,A10;P10,P9,A12&name=%EC%83%9D%EC%84%B1%ED%98%95%20AI%20%EC%97%85%EB%AC%B4%ED%99%9C%EC%9A%A9%20%EA%B5%90%EC%9C%A1%EA%B3%BC%EC%A0%95%20(2%EC%9D%BC)",
+        "board_url_note": "이 링크를 열면 VibeStack 과정 설계 보드에 이 과정표가 담깁니다. 사용자에게 함께 알려 줍니다."
+      },
+      "args": {
+        "request": "가상의 시청 2일 12시간 폐쇄망 직원 엑셀 집계 및 업무자동화 실습 과정",
+        "days": 2,
+        "hours": 12,
+        "internet": "no",
+        "goal": "build_tools",
+        "experience": "chat",
+        "examples_per_module": 1
+      }
+    },
+    {
+      "isError": false,
+      "tool": "get_module",
+      "case": "P2",
+      "data": {
+        "board": "vibe",
+        "id": "VK12",
+        "title": "MCP 연결과 MCP 서버 만들기",
+        "short": "MCP 연결·제작",
+        "column": "코딩에이전트",
+        "row": "S5 AI 기능 연결",
+        "grade": "심화",
+        "network": "폐쇄망 대안 있음",
+        "tools": [
+          "MCP",
+          "Claude Code",
+          "Python",
+          "TypeScript"
+        ],
+        "output": "MCP 서버",
+        "url": "https://ag-firebase-board-2026.web.app/vibecoding/#m=VK12",
+        "targets": [
+          "전산·IT 담당",
+          "개발 경험자"
+        ],
+        "description": "기존 MCP 서버를 코딩에이전트에 연결해 파일·DB·외부 서비스를 도구로 쓰고, 기관 데이터를 여는 MCP 서버를 직접 만듭니다. 로컬 실행용 stdio 방식과 원격 접속용 Streamable HTTP 방식을 구분합니다.",
+        "examples": [
+          "기존 MCP 서버 연결과 권한 확인",
+          "MCP 없이 파일로 넣는 컨텍스트 주입과 비교",
+          "stdio 방식 로컬 MCP 서버 만들기",
+          "Streamable HTTP 방식 원격 MCP 서버 만들기",
+          "DB 조회·문서 검색 도구를 MCP로 열기",
+          "도구 설명 작성과 호출 기록 점검",
+          "MCP 서버에 읽기 전용 권한만 열기"
+        ],
+        "keywords": [
+          "MCP",
+          "Model Context Protocol",
+          "stdio",
+          "Streamable HTTP",
+          "도구 연결",
+          "에이전트"
+        ],
+        "closed_network_alternative": null,
+        "public_cases": [
+          {
+            "who": "공공기관 정보화팀 / 전산 담당",
+            "case": "규정 검색·통계 조회를 MCP 서버로 열어 내부 에이전트가 사용"
+          },
+          {
+            "who": "시청 감사실 / 감사 담당",
+            "case": "감사 사례 DB를 MCP로 연결해 유사 사례를 에이전트가 조회"
+          }
+        ],
+        "private_cases": [
+          {
+            "who": "제조사 IT팀 / 사내 개발자",
+            "case": "사내 ERP 조회를 MCP 서버로 만들어 업무 에이전트에 연결"
+          },
+          {
+            "who": "SaaS 기업 / 개발자",
+            "case": "자사 서비스 API를 원격 MCP 서버로 공개"
+          }
+        ],
+        "next_steps": [],
+        "diagram": {
+          "box": "내 PC",
+          "edges": [
+            "C:코딩에이전트 > C:MCP 서버 : 도구 호출",
+            "C:MCP 서버 > X:DB·파일·서비스 : 조회·작업",
+            "X:DB·파일·서비스 > C:MCP 서버 : 결과",
+            "C:MCP 서버 > U:작업 결과 : 보고"
+          ],
+          "legend": "X 외부 서비스 · C 박스 안 · U 사용자·화면. \"출발 > 도착 : 설명\""
+        },
+        "related_scenarios": [
+          "커스텀 MCP(Model Context Protocol) 서버 & 사내 시스템 도구화"
+        ]
+      },
+      "args": {
+        "id": "VK12"
+      }
+    },
+    {
+      "isError": false,
+      "tool": "search_modules",
+      "case": "P3",
+      "data": {
+        "total": 15,
+        "shown": 4,
+        "modules": [
+          {
+            "board": "vibe",
+            "id": "VK16",
+            "title": "양식 문서 자동 조립: 한글·워드·엑셀 서식 채우기",
+            "cell": "K 코딩에이전트 · S1 로컬 실행",
+            "grade": "중급",
+            "network": "폐쇄망 대안 있음",
+            "tools": [
+              "Python",
+              "HWPX",
+              "python-docx",
+              "openpyxl",
+              "Claude Code"
+            ]
+          },
+          {
+            "board": "work",
+            "id": "A1",
+            "title": "AI와 함께 쓰는 Excel",
+            "cell": "A 데이터 분석 · L1 대화형",
+            "grade": "입문",
+            "network": "폐쇄망 대안 있음",
+            "tools": [
+              "ChatGPT",
+              "Gemini",
+              "Claude",
+              "Excel"
+            ]
+          },
+          {
+            "board": "work",
+            "id": "P10",
+            "title": "Office VBA 업무 도구",
+            "cell": "P 업무처리·연계 · L3 제작형",
+            "grade": "중급",
+            "network": "폐쇄망 대안 있음",
+            "tools": [
+              "VBA",
+              "Excel",
+              "Word",
+              "Outlook"
+            ]
+          },
+          {
+            "board": "vibe",
+            "id": "VK2",
+            "title": "파이썬·PowerShell 로컬 스크립트 도구",
+            "cell": "K 코딩에이전트 · S1 로컬 실행",
+            "grade": "기초",
+            "network": "폐쇄망 대안 있음",
+            "tools": [
+              "Python",
+              "PowerShell",
+              "CMD",
+              "PyInstaller"
+            ]
+          }
+        ],
+        "module_url": "https://ag-firebase-board-2026.web.app/curriculum/#m={id} (work) · https://ag-firebase-board-2026.web.app/vibecoding/#m={id} (vibe)"
+      },
+      "args": {
+        "query": "엑셀",
+        "network": "closed",
+        "limit": 4
+      }
+    },
+    {
+      "isError": false,
+      "tool": "lookup_term",
+      "case": "P4",
+      "data": {
+        "total": 4,
+        "results": [
+          {
+            "kind": "term",
+            "term": "CORS",
+            "english": "Cross-Origin Resource Sharing",
+            "group": "웹 기본",
+            "meaning": "브라우저가 다른 주소의 데이터를 가져오는 것을 막거나 허용하는 규칙입니다. 서버 쪽에서 허용해야 풀립니다.",
+            "when": "공개 API를 fetch로 불러올 때 콘솔에 \"blocked by CORS policy\"가 나오면 만납니다.",
+            "say_to_ai": "CORS로 막힙니다. 서버리스 함수를 거쳐 불러오도록 바꿔 주세요.",
+            "related": [
+              "fetch",
+              "서버리스 함수"
+            ],
+            "modules": [
+              "VK5",
+              "VC4"
+            ]
+          },
+          {
+            "kind": "error",
+            "message": "Access to fetch ... has been blocked by CORS policy",
+            "where": "브라우저 F12 콘솔",
+            "meaning": "다른 주소의 서버가 브라우저 접근을 허용하지 않았습니다. 코드 오타가 아니라 서버 설정 문제입니다.",
+            "check_first": "API가 브라우저 호출을 허용하는지 문서를 확인합니다. 대부분 서버를 거쳐 불러와야 합니다.",
+            "say_to_ai": "CORS로 막힙니다. 서버리스 함수를 거쳐 불러오는 구조로 바꿔 주세요.",
+            "related": [
+              "CORS",
+              "서버리스 함수"
+            ]
+          },
+          {
+            "kind": "error",
+            "message": "Failed to load module script / CORS request not HTTP",
+            "where": "브라우저 F12 콘솔",
+            "meaning": "HTML 파일을 더블클릭(file://)으로 열어서 모듈·데이터 파일을 불러오지 못했습니다.",
+            "check_first": "주소창이 file://로 시작하는지 확인합니다. 로컬 서버로 열어야 합니다.",
+            "say_to_ai": "파일을 더블클릭해서 열었더니 모듈을 못 불러옵니다. 로컬 서버로 여는 명령을 알려 주세요.",
+            "related": [
+              "localhost"
+            ]
+          }
+        ]
+      },
+      "args": {
+        "query": "CORS",
+        "limit": 3
+      }
+    },
+    {
+      "isError": false,
+      "tool": "find_practices",
+      "case": "P5",
+      "data": {
+        "total": 56,
+        "results": [
+          {
+            "type": "example",
+            "text": "기관 회의록 서식에 맞춘 요약본",
+            "module": "D7",
+            "module_title": "회의 녹음 전사와 회의록",
+            "row": "L2 위임형",
+            "network": "외부망 필요"
+          },
+          {
+            "type": "example",
+            "text": "회의록 초안을 참석자 확인 요청 메일로 정리",
+            "module": "D7",
+            "module_title": "회의 녹음 전사와 회의록",
+            "row": "L2 위임형",
+            "network": "외부망 필요"
+          },
+          {
+            "type": "example",
+            "text": "회의록 HWPX 서식 자동 출력",
+            "module": "D12",
+            "module_title": "폐쇄망 회의록·문서 요약 파이프라인",
+            "row": "L4 구축형",
+            "network": "외부망 준비 후 폐쇄망 반입"
+          }
+        ]
+      },
+      "args": {
+        "query": "회의록",
+        "limit": 3
+      }
+    },
+    {
+      "isError": true,
+      "tool": "get_module",
+      "case": "N1",
+      "data": "모듈 id NO_SUCH_MODULE_999를 찾지 못했습니다. search_modules로 id를 먼저 확인합니다.",
+      "args": {
+        "id": "NO_SUCH_MODULE_999"
+      }
+    },
+    {
+      "isError": false,
+      "tool": "check_course",
+      "case": "N2",
+      "data": {
+        "ok": false,
+        "problems": [
+          "일수가 1일입니다. 2일이어야 합니다.",
+          "1일차 오전 VG3: 외부망이 필요한 모듈이라 폐쇄망 과정에 맞지 않습니다. 대안: VK5 공개 API·RSS·내부 API 연결",
+          "1일차 오전 VG3: 이미 넣은 모듈입니다.",
+          "1일차 오전 VG3: 외부망이 필요한 모듈이라 폐쇄망 과정에 맞지 않습니다. 대안: VK5 공개 API·RSS·내부 API 연결",
+          "1일차 오전 NO_SUCH_MODULE_999: 없는 모듈 id입니다.",
+          "1일차 오후이 비어 있습니다."
+        ],
+        "days": [
+          {
+            "day": 1,
+            "am": [
+              {
+                "id": "VG3",
+                "title": "앱 생성 서비스의 외부 API 연동과 비밀값",
+                "row": "S3 외부 데이터 연결",
+                "network": "외부망 필요"
+              },
+              {
+                "id": "VG3",
+                "title": "앱 생성 서비스의 외부 API 연동과 비밀값",
+                "row": "S3 외부 데이터 연결",
+                "network": "외부망 필요"
+              },
+              {
+                "id": "NO_SUCH_MODULE_999",
+                "title": null
+              }
+            ],
+            "pm": []
+          }
+        ],
+        "board_url": "https://ag-firebase-board-2026.web.app/vibecoding/#plan=VG3,VG3;",
+        "table_markdown": "| 일차 | 오전 | 오후 |\n|---|---|---|\n| 1일차 | VG3 외부 API와 비밀값<br>VG3 외부 API와 비밀값 |  |"
+      },
+      "args": {
+        "board": "vibe",
+        "network": "closed",
+        "expected_days": 2,
+        "days": [
+          {
+            "am": [
+              "VG3",
+              "VG3",
+              "NO_SUCH_MODULE_999"
+            ],
+            "pm": []
+          }
+        ]
+      }
+    },
+    {
+      "isError": false,
+      "tool": "search_modules",
+      "case": "N3",
+      "data": {
+        "total": 0,
+        "shown": 0,
+        "modules": [],
+        "module_url": "https://ag-firebase-board-2026.web.app/curriculum/#m={id} (work) · https://ag-firebase-board-2026.web.app/vibecoding/#m={id} (vibe)"
+      },
+      "args": {
+        "query": "zznonsense_unique_9001",
+        "limit": 3
+      }
+    },
+    {
+      "isError": false,
+      "tool": "check_course",
+      "case": "S1",
+      "data": {
+        "ok": true,
+        "problems": [],
+        "days": [
+          {
+            "day": 1,
+            "am": [
+              {
+                "id": "O2",
+                "title": "보안 경계와 컨텍스트 설계",
+                "row": "L1 대화형",
+                "network": "폐쇄망 대안 있음"
+              }
+            ],
+            "pm": [
+              {
+                "id": "A1",
+                "title": "AI와 함께 쓰는 Excel",
+                "row": "L1 대화형",
+                "network": "폐쇄망 대안 있음"
+              }
+            ]
+          },
+          {
+            "day": 2,
+            "am": [
+              {
+                "id": "A4",
+                "title": "Python 데이터 정제·분석",
+                "row": "L3 제작형",
+                "network": "폐쇄망 대안 있음"
+              }
+            ],
+            "pm": [
+              {
+                "id": "P10",
+                "title": "Office VBA 업무 도구",
+                "row": "L3 제작형",
+                "network": "폐쇄망 대안 있음"
+              }
+            ]
+          }
+        ],
+        "board_url": "https://ag-firebase-board-2026.web.app/curriculum/#plan=O2;A1/A4;P10",
+        "table_markdown": "| 일차 | 오전 | 오후 |\n|---|---|---|\n| 1일차 | O2 보안 경계와 컨텍스트 | A1 AI와 함께 쓰는 Excel |\n| 2일차 | A4 Python 데이터 분석 | P10 VBA 업무 도구 |"
+      },
+      "args": {
+        "days": [
+          {
+            "am": [
+              "O2"
+            ],
+            "pm": [
+              "A1"
+            ]
+          },
+          {
+            "am": [
+              "A4"
+            ],
+            "pm": [
+              "P10"
+            ]
+          }
+        ],
+        "board": "work",
+        "network": "closed",
+        "expected_days": 2
+      }
+    },
+    {
+      "isError": false,
+      "tool": "get_design_guide",
+      "case": "S2",
+      "data": {
+        "items": [
+          {
+            "board": "work",
+            "name": "AI 업무활용 교육과정 설계 보드",
+            "columns": {
+              "O": "공통 기반: LLM 기본기·프롬프트·보안·개발환경·프로젝트",
+              "R": "리서치·지식검색: 정보 탐색, 근거 비교, 문서 검색·질의응답",
+              "D": "문서 작성·편집: 기안·보고·회의록·양식·요약",
+              "C": "콘텐츠 제작: 이미지·영상·음성·슬라이드·인포그래픽",
+              "A": "데이터 분석: Excel·통계·시뮬레이션·대시보드",
+              "P": "업무처리·연계: 파일·입력·알림·신청·시스템 연계"
+            },
+            "rows": {
+              "L1": "대화형 (AI 대화창에서 묻고 맡기기) ChatGPT·Gemini·Claude, 기관 LLM 챗, 로컬 LLM 대화창(Ollama·LM Studio·Msty). 첨부·프로젝트·딥리서치·에이전트 모드·커넥터까지 대화창 안의 기능",
+              "L2": "위임형 (전용 AI 서비스에 맡기기) NotebookLM·릴리스·다글로·Gamma·Genspark·Manus·브라우저 에이전트·앱 생성 서비스·오피스 내장 AI 등 대화창 밖의 목적별 서비스. 대부분 외부망 전용",
+              "L3": "제작형 (AI가 짜준 코드로 도구 만들기) AI가 준 코드를 붙여 넣어 실행하고 실행 방법을 익힙니다. VBA·Python·코랩·PowerShell·CMD·HTML·JS·Apps Script, API 키로 AI 모델 호출",
+              "L4": "구축형 (에이전트·시스템을 직접 구축) 코딩에이전트, 배포(Netlify·Cloudflare·Supabase), RAG·MCP, 로컬 LLM, 폐쇄망 위임형 에이전트"
+            },
+            "row_rule": "세로축은 난이도가 아니라 AI 활용 방법입니다. L1·L2는 기능이 아니라 쓰는 화면으로 나눕니다. ChatGPT·Gemini·Claude·기관/로컬 LLM 챗 대화창 안의 기능(딥리서치·에이전트 모드·프로젝트·커넥터·지식 베이스)은 L1, 다른 주소나 앱을 여는 전용 서비스(NotebookLM·Gamma·Genspark·전사 앱·브라우저 에이전트·오피스 내장 AI)는 L2, AI가 짜준 코드를 붙여 넣어 실행(API·Ollama 호출 포함)은 L3, 코딩에이전트로 구축은 L4입니다.",
+            "grade": {
+              "1": "입문",
+              "2": "기초",
+              "3": "중급",
+              "4": "심화",
+              "5": "프로젝트"
+            },
+            "network": {
+              "E": "외부망 필요",
+              "B": "폐쇄망 대안 있음",
+              "I": "외부망 준비 후 폐쇄망 반입"
+            },
+            "targets": {
+              "공": "전 직원 공통",
+              "서": "서무·총괄",
+              "정": "정책·제도",
+              "재": "기획·예산·재무",
+              "홍": "홍보·대변인",
+              "민": "민원·현장",
+              "연": "연구·R&D",
+              "전": "정보화·전산"
+            },
+            "module_rule": "칸당 모듈 2~3개, 모듈당 실습 예시 5~8개, 공공·민간 적용 사례 2건씩. 모듈 이름은 도구가 바뀌어도 유지되게 업무 결과물 중심으로 짓습니다. 외부망 전용 모듈에는 폐쇄망 대안(alt)을 답니다.",
+            "course_rule": "하루는 오전·오후 두 칸, 칸마다 모듈 3~4개(최대 6개)입니다. 공통 기반(보안·검증·문제 정의)으로 시작해 방법(행) 순서로 올라가고, 여러 날 과정은 프로젝트 모듈로 끝냅니다. 폐쇄망 기관은 외부망 필요 모듈 대신 폐쇄망 대안을 씁니다.",
+            "levels": {
+              "intro": "입문: AI 대화창 기본 — L1, 난이도 기초 이하",
+              "basic": "기초: 대화창과 전용 서비스 — L1·L2, 난이도 중급 이하",
+              "advanced": "중급: 전용 서비스와 AI가 준 코드 실행 — L2·L3, 난이도 프로젝트 이하",
+              "make": "제작: AI가 짜 준 코드로 업무 도구 만들기 — L3, 난이도 프로젝트 이하",
+              "build": "심화: 코드 실행과 코딩에이전트로 구축 — L3·L4, 난이도 프로젝트 이하"
+            }
+          }
+        ]
+      },
+      "args": {
+        "board": "work"
+      }
+    },
+    {
+      "isError": false,
+      "tool": "get_matrix",
+      "case": "S3",
+      "data": {
+        "board": "AI 업무활용 교육과정 설계 보드",
+        "url": "https://ag-firebase-board-2026.web.app/curriculum/",
+        "columns": {
+          "axis": "업무 영역",
+          "items": {
+            "O": {
+              "name": "공통 기반",
+              "desc": "LLM 기본기·프롬프트·보안·개발환경·프로젝트"
+            },
+            "R": {
+              "name": "리서치·지식검색",
+              "desc": "정보 탐색, 근거 비교, 문서 검색·질의응답"
+            },
+            "D": {
+              "name": "문서 작성·편집",
+              "desc": "기안·보고·회의록·양식·요약"
+            },
+            "C": {
+              "name": "콘텐츠 제작",
+              "desc": "이미지·영상·음성·슬라이드·인포그래픽"
+            },
+            "A": {
+              "name": "데이터 분석",
+              "desc": "Excel·통계·시뮬레이션·대시보드"
+            },
+            "P": {
+              "name": "업무처리·연계",
+              "desc": "파일·입력·알림·신청·시스템 연계"
+            }
+          }
+        },
+        "rows": {
+          "axis": "AI 활용 방법",
+          "items": {
+            "L1": {
+              "name": "대화형",
+              "sub": "AI 대화창에서 묻고 맡기기",
+              "desc": "ChatGPT·Gemini·Claude, 기관 LLM 챗, 로컬 LLM 대화창(Ollama·LM Studio·Msty). 첨부·프로젝트·딥리서치·에이전트 모드·커넥터까지 대화창 안의 기능"
+            },
+            "L2": {
+              "name": "위임형",
+              "sub": "전용 AI 서비스에 맡기기",
+              "desc": "NotebookLM·릴리스·다글로·Gamma·Genspark·Manus·브라우저 에이전트·앱 생성 서비스·오피스 내장 AI 등 대화창 밖의 목적별 서비스. 대부분 외부망 전용"
+            },
+            "L3": {
+              "name": "제작형",
+              "sub": "AI가 짜준 코드로 도구 만들기",
+              "desc": "AI가 준 코드를 붙여 넣어 실행하고 실행 방법을 익힙니다. VBA·Python·코랩·PowerShell·CMD·HTML·JS·Apps Script, API 키로 AI 모델 호출"
+            },
+            "L4": {
+              "name": "구축형",
+              "sub": "에이전트·시스템을 직접 구축",
+              "desc": "코딩에이전트, 배포(Netlify·Cloudflare·Supabase), RAG·MCP, 로컬 LLM, 폐쇄망 위임형 에이전트"
+            }
+          }
+        },
+        "base": {
+          "name": "공통 기반·프로젝트",
+          "modules": [
+            "O1 AI 업무방식 이해 (외부망)",
+            "O14 로컬 AI 대화창",
+            "O11 LLM이 잘하는 일",
+            "O10 메타 프롬프트",
+            "O2 보안 경계와 컨텍스트",
+            "O5 AI 윤리·저작권",
+            "O6 결과 검증·환각 점검",
+            "O12 위임 지시와 결과 검수",
+            "O3 문제 정의와 업무 분해",
+            "O9 AI 도입 기획·성과",
+            "O8 개발환경 기초",
+            "O13 API 키·코랩 환경",
+            "O7 코딩에이전트 기초 (외부망)",
+            "O4 문제해결 프로젝트"
+          ]
+        },
+        "cells": [
+          {
+            "column": "R 리서치·지식검색",
+            "row": "L1 대화형",
+            "modules": [
+              "R1 AI 검색·출처 확인 (외부망)",
+              "R7 법령·규정 검색 (외부망)",
+              "R3 딥리서치 위임 (외부망)",
+              "R11 정기 동향 브리핑 (외부망)"
+            ]
+          },
+          {
+            "column": "R 리서치·지식검색",
+            "row": "L2 위임형",
+            "modules": [
+              "R2 내 문서 근거 질의응답 (외부망)",
+              "R8 학술·특허·시장 조사 (외부망)",
+              "R14 영상·웹 자료 요약 (외부망)"
+            ]
+          },
+          {
+            "column": "R 리서치·지식검색",
+            "row": "L3 제작형",
+            "modules": [
+              "R4 자료 수집 도구",
+              "R5 오프라인 문서 검색",
+              "R12 조사 자료 비교 정리"
+            ]
+          },
+          {
+            "column": "R 리서치·지식검색",
+            "row": "L4 구축형",
+            "modules": [
+              "R6 RAG·MCP 지식 연결",
+              "R10 FAQ 챗봇 구축",
+              "R13 지식베이스 품질 관리"
+            ]
+          },
+          {
+            "column": "D 문서 작성·편집",
+            "row": "L1 대화형",
+            "modules": [
+              "D1 초안·요약·다듬기",
+              "D2 나만의 문서 도우미",
+              "D8 대상별 글쓰기",
+              "D9 맞춤법·쉬운 말·번역",
+              "D13 오피스 파일 생성 위임 (외부망)"
+            ]
+          },
+          {
+            "column": "D 문서 작성·편집",
+            "row": "L2 위임형",
+            "modules": [
+              "D7 녹음 전사와 회의록 (외부망)",
+              "D3 보고서 초안 위임 (외부망)",
+              "D10 오피스 내장 AI (외부망)"
+            ]
+          },
+          {
+            "column": "D 문서 작성·편집",
+            "row": "L3 제작형",
+            "modules": [
+              "D4 문서 파일 일괄 처리",
+              "D5 HWPX 양식 자동화",
+              "D11 문서 비교·검수 도구",
+              "D15 API 문서·녹음 처리"
+            ]
+          },
+          {
+            "column": "D 문서 작성·편집",
+            "row": "L4 구축형",
+            "modules": [
+              "D6 문서 스킬 파이프라인",
+              "D12 폐쇄망 회의록·요약",
+              "D14 결재 전 AI 검토"
+            ]
+          },
+          {
+            "column": "C 콘텐츠 제작",
+            "row": "L1 대화형",
+            "modules": [
+              "C1 이미지 생성·편집 (외부망)",
+              "C16 콘텐츠 기획·초안"
+            ]
+          },
+          {
+            "column": "C 콘텐츠 제작",
+            "row": "L2 위임형",
+            "modules": [
+              "C2 영상·음성 생성 (외부망)",
+              "C3 슬라이드·시안 생성 (외부망)",
+              "C7 디자인·이미지 도구 (외부망)",
+              "C8 홍보 영상 위임 (외부망)"
+            ]
+          },
+          {
+            "column": "C 콘텐츠 제작",
+            "row": "L3 제작형",
+            "modules": [
+              "C5 HTML·SVG 인포그래픽",
+              "C9 코드로 영상·자막",
+              "C13 로컬 이미지 생성",
+              "C17 API 이미지·영상 생성 (외부망)"
+            ]
+          },
+          {
+            "column": "C 콘텐츠 제작",
+            "row": "L4 구축형",
+            "modules": [
+              "C6 콘텐츠 자동 생성·배포 (외부망)",
+              "C11 디자인 규칙 스킬",
+              "C14 다국어·쉬운 글 변환"
+            ]
+          },
+          {
+            "column": "A 데이터 분석",
+            "row": "L1 대화형",
+            "modules": [
+              "A1 AI와 함께 쓰는 Excel",
+              "A7 사진·스캔 데이터 추출 (외부망)",
+              "A8 통계 해석과 보고 문장",
+              "A2 파일 분석 위임 (외부망)",
+              "A9 설문 설계·분석 위임 (외부망)"
+            ]
+          },
+          {
+            "column": "A 데이터 분석",
+            "row": "L2 위임형",
+            "modules": [
+              "A13 공공 통계 분석 위임 (외부망)",
+              "A14 AI 시트·내장 AI (외부망)"
+            ]
+          },
+          {
+            "column": "A 데이터 분석",
+            "row": "L3 제작형",
+            "modules": [
+              "A3 Excel 자동화",
+              "A4 Python 데이터 분석",
+              "A5 정책 시뮬레이션",
+              "A10 BI 대시보드",
+              "A12 AI 대량 텍스트 분석"
+            ]
+          },
+          {
+            "column": "A 데이터 분석",
+            "row": "L4 구축형",
+            "modules": [
+              "A6 데이터 앱 구축",
+              "A11 정기 보고 파이프라인"
+            ]
+          },
+          {
+            "column": "P 업무처리·연계",
+            "row": "L1 대화형",
+            "modules": [
+              "P1 바로 만드는 업무 도구 (외부망)",
+              "P7 메일·일정·메신저 AI (외부망)",
+              "P13 절차서·인수인계서",
+              "P14 메일·일정·문서함 위임 (외부망)"
+            ]
+          },
+          {
+            "column": "P 업무처리·연계",
+            "row": "L2 위임형",
+            "modules": [
+              "P2 앱 생성 프로토타입 (외부망)",
+              "P8 브라우저 에이전트 위임 (외부망)"
+            ]
+          },
+          {
+            "column": "P 업무처리·연계",
+            "row": "L3 제작형",
+            "modules": [
+              "P3 HTML·CSS·JS 도구",
+              "P4 PC 반복작업 자동화",
+              "P10 VBA 업무 도구",
+              "P9 노코드 워크플로우"
+            ]
+          },
+          {
+            "column": "P 업무처리·연계",
+            "row": "L4 구축형",
+            "modules": [
+              "P5 웹 서비스 구축·배포 (외부망)",
+              "P6 업무 에이전트 구축",
+              "P11 설치형 데스크톱 앱",
+              "P12 시스템 연계·알림봇"
+            ]
+          }
+        ],
+        "targets": {
+          "공": "전 직원 공통",
+          "서": "서무·총괄",
+          "정": "정책·제도",
+          "재": "기획·예산·재무",
+          "홍": "홍보·대변인",
+          "민": "민원·현장",
+          "연": "연구·R&D",
+          "전": "정보화·전산"
+        }
+      },
+      "args": {
+        "board": "work"
+      }
+    },
+    {
+      "isError": false,
+      "tool": "list_presets",
+      "case": "S4",
+      "data": {
+        "items": [
+          {
+            "key": "intro",
+            "name": "전 직원 생성형 AI 입문 (1일)",
+            "days": [
+              {
+                "day": 1,
+                "am": [
+                  "O1 AI 업무방식과 실습환경 이해",
+                  "O11 LLM이 잘하는 일: 추출·조합·변환",
+                  "O10 메타 프롬프트: 프롬프트를 AI에게 설계시키기",
+                  "O2 보안 경계와 컨텍스트 설계",
+                  "D1 문서 초안·요약·다듬기",
+                  "R1 AI 검색·리서치와 출처 확인"
+                ],
+                "pm": [
+                  "R2 내 문서 기반 근거 질의응답",
+                  "D9 맞춤법·쉬운 말·번역",
+                  "A1 AI와 함께 쓰는 Excel",
+                  "C1 이미지 생성·편집",
+                  "P1 AI로 바로 만드는 업무 도구",
+                  "O6 결과 검증과 환각 점검"
+                ]
+              }
+            ],
+            "board_url": "https://ag-firebase-board-2026.web.app/curriculum/#plan=O1,O11,O10,O2,D1,R1;R2,D9,A1,C1,P1,O6&name=%EC%A0%84%20%EC%A7%81%EC%9B%90%20%EC%83%9D%EC%84%B1%ED%98%95%20AI%20%EC%9E%85%EB%AC%B8%20(1%EC%9D%BC)"
+          },
+          {
+            "key": "closed",
+            "name": "폐쇄망 기관 로컬 AI 활용 (2일)",
+            "days": [
+              {
+                "day": 1,
+                "am": [
+                  "O14 로컬·기관 AI 대화창 준비와 활용",
+                  "O2 보안 경계와 컨텍스트 설계",
+                  "O11 LLM이 잘하는 일: 추출·조합·변환",
+                  "D1 문서 초안·요약·다듬기",
+                  "D2 나만의 문서 도우미 설정"
+                ],
+                "pm": [
+                  "D4 문서 파일 일괄 처리",
+                  "A1 AI와 함께 쓰는 Excel",
+                  "A4 Python 데이터 정제·분석",
+                  "P10 Office VBA 업무 도구"
+                ]
+              },
+              {
+                "day": 2,
+                "am": [
+                  "P3 브라우저에서 돌아가는 HTML·CSS·JS 도구",
+                  "P4 PC 파일·반복작업 자동화: PowerShell·CMD·Python",
+                  "A3 Excel 자동화: VBA·파워쿼리·Apps Script"
+                ],
+                "pm": [
+                  "R6 RAG·MCP로 기관 지식 연결",
+                  "D12 폐쇄망 회의록·문서 요약 파이프라인",
+                  "P6 업무 에이전트 구축과 연결"
+                ]
+              }
+            ],
+            "board_url": "https://ag-firebase-board-2026.web.app/curriculum/#plan=O14,O2,O11,D1,D2;D4,A1,A4,P10/P3,P4,A3;R6,D12,P6&name=%ED%8F%90%EC%87%84%EB%A7%9D%20%EA%B8%B0%EA%B4%80%20%EB%A1%9C%EC%BB%AC%20AI%20%ED%99%9C%EC%9A%A9%20(2%EC%9D%BC)"
+          },
+          {
+            "key": "ext",
+            "name": "외부망 기관 AI 실무 (1일)",
+            "days": [
+              {
+                "day": 1,
+                "am": [
+                  "O1 AI 업무방식과 실습환경 이해",
+                  "O10 메타 프롬프트: 프롬프트를 AI에게 설계시키기",
+                  "R3 딥리서치로 조사 위임",
+                  "D10 오피스 내장 AI로 문서 작업"
+                ],
+                "pm": [
+                  "A9 설문 설계부터 분석까지 위임",
+                  "C3 슬라이드·화면 시안 생성",
+                  "P8 브라우저 에이전트로 웹 업무 위임",
+                  "O6 결과 검증과 환각 점검"
+                ]
+              }
+            ],
+            "board_url": "https://ag-firebase-board-2026.web.app/curriculum/#plan=O1,O10,R3,D10;A9,C3,P8,O6&name=%EC%99%B8%EB%B6%80%EB%A7%9D%20%EA%B8%B0%EA%B4%80%20AI%20%EC%8B%A4%EB%AC%B4%20(1%EC%9D%BC)"
+          },
+          {
+            "key": "vibe",
+            "name": "바이브코딩으로 업무 도구 만들기 (2일)",
+            "days": [
+              {
+                "day": 1,
+                "am": [
+                  "O8 개발환경 기초: 터미널·폴더·Git",
+                  "O10 메타 프롬프트: 프롬프트를 AI에게 설계시키기",
+                  "P1 AI로 바로 만드는 업무 도구"
+                ],
+                "pm": [
+                  "P3 브라우저에서 돌아가는 HTML·CSS·JS 도구",
+                  "O7 코딩에이전트 설치와 작업 지시 기초"
+                ]
+              },
+              {
+                "day": 2,
+                "am": [
+                  "P4 PC 파일·반복작업 자동화: PowerShell·CMD·Python",
+                  "P10 Office VBA 업무 도구"
+                ],
+                "pm": [
+                  "P5 웹 서비스 구축·배포",
+                  "O4 현업 문제해결 프로젝트"
+                ]
+              }
+            ],
+            "board_url": "https://ag-firebase-board-2026.web.app/curriculum/#plan=O8,O10,P1;P3,O7/P4,P10;P5,O4&name=%EB%B0%94%EC%9D%B4%EB%B8%8C%EC%BD%94%EB%94%A9%EC%9C%BC%EB%A1%9C%20%EC%97%85%EB%AC%B4%20%EB%8F%84%EA%B5%AC%20%EB%A7%8C%EB%93%A4%EA%B8%B0%20(2%EC%9D%BC)"
+          }
+        ]
+      },
+      "args": {
+        "board": "work"
+      }
+    },
+    {
+      "isError": false,
+      "tool": "recommend_stack",
+      "case": "S5",
+      "data": {
+        "answers_used": {
+          "what": "web",
+          "who": "me",
+          "store": "none",
+          "login": "yes",
+          "data": "none",
+          "ai": "none",
+          "net": "ext",
+          "method": "C"
+        },
+        "stage": "S4 백엔드·DB·로그인",
+        "stage_desc": "여러 사람이 저장하고 조회합니다.",
+        "method": "코딩에이전트",
+        "method_desc": "Claude Code·Codex·Antigravity·Cursor로 내 폴더에서 코드를 만들고 고칩니다.",
+        "reasons": [
+          "챗 AI 결과물은 여러 사람이 함께 쓰는 저장소와 로그인을 붙이기 어렵습니다."
+        ],
+        "stack": [
+          [
+            "화면·실행",
+            "HTML·CSS·JavaScript 단일 파일로 시작하고, 화면이 늘어나면 폴더를 나눕니다."
+          ],
+          [
+            "실행",
+            "로컬 서버로 엽니다(python -m http.server 또는 npx serve). 파일을 더블클릭하면 fetch와 모듈이 막힐 수 있습니다."
+          ],
+          [
+            "저장·로그인",
+            "Firebase(Auth + Firestore) 또는 Supabase(Auth + Postgres + RLS)."
+          ]
+        ],
+        "warnings": [
+          "Firestore 보안 규칙이나 Supabase RLS를 켜지 않은 상태로 주소를 공개하지 않습니다.",
+          "작업 전에 Git으로 커밋해 두면 AI가 잘못 고친 코드를 되돌릴 수 있습니다."
+        ],
+        "modules": [
+          {
+            "id": "VO1",
+            "title": "개발환경 준비: 폴더·터미널·Node·Python"
+          },
+          {
+            "id": "VO2",
+            "title": "작업 지시문·규칙 파일 쓰기"
+          },
+          {
+            "id": "VK1",
+            "title": "단일 HTML 도구와 로컬 서버 실행"
+          },
+          {
+            "id": "VK7",
+            "title": "Supabase·Firebase로 DB·로그인 붙이기"
+          },
+          {
+            "id": "VO5",
+            "title": "오류 읽기와 디버깅"
+          },
+          {
+            "id": "VO6",
+            "title": "보안·권한·개인정보 점검"
+          }
+        ],
+        "scenarios": [
+          "F12 콘솔 & 북마클릿(Bookmarklet) 원클릭 브라우저 매크로",
+          "대국민/고객 설문조사 & 실시간 통계 차트 대시보드",
+          "Firebase 풀스택 실시간 웹 서비스 (Auth + Firestore + CDN)",
+          "Cloudflare Pages + D1 전 세계 0ms 응답 서버리스 웹사이트"
+        ],
+        "start_prompt": "웹 화면 도구를 만듭니다.\n\n[조건]\n- 사용자: 나 혼자\n- 망 환경: 외부망\n- 구조 단계: S4 백엔드·DB·로그인\n\n[기술 조합]\n- 화면·실행: HTML·CSS·JavaScript 단일 파일로 시작하고, 화면이 늘어나면 폴더를 나눕니다.\n- 실행: 로컬 서버로 엽니다(python -m http.server 또는 npx serve). 파일을 더블클릭하면 fetch와 모듈이 막힐 수 있습니다.\n- 저장·로그인: Firebase(Auth + Firestore) 또는 Supabase(Auth + Postgres + RLS).\n\n[작업 방식]\n1. 코드를 쓰기 전에 기능 목록, 화면 구성, 폴더 구조, 단계별 계획을 먼저 보여 주세요. 확인한 뒤 진행합니다.\n2. 한 번에 한 단계씩 만들고, 단계마다 실행 방법과 확인할 점을 알려 주세요.\n3. 저장소 권한 규칙(누가 무엇을 읽고 쓰는지)을 코드와 함께 작성해 주세요.\n\n제가 개발자가 아니므로 용어는 짧게 풀어서 설명해 주세요.\n작업 규칙은 CLAUDE.md(또는 AGENTS.md)에 정리해 두고 매번 따라 주세요."
+      },
+      "args": {
+        "answers": {}
+      }
+    }
+  ],
+  "ack": 202,
+  "initialize": {
+    "protocolVersion": "2025-03-26",
+    "capabilities": {
+      "tools": {
+        "listChanged": false
+      }
+    },
+    "serverInfo": {
+      "name": "vibestack",
+      "title": "VibeStack 교육과정 데이터",
+      "version": "1.1.0"
+    },
+    "instructions": "VibeStack은 AI 강사가 만든 생성형 AI 교육과정 설계 데이터입니다. 공공기관·기업 직원 대상 AI 업무활용 교육과 바이브코딩(AI로 업무 도구·웹앱 만들기) 교육의 교육 내용, 실습 과제, 적용 사례, 예시 과정이 들어 있습니다.\n사용자는 이 사이트의 용어(L1, S1, 보드, 모듈 id)를 모릅니다. 사용자 문장을 그대로 넘기고, 답할 때 용어는 풀어서 씁니다.\n- 교육과정·커리큘럼·특강 설계 요청: design_course에 사용자 문장을 request로 그대로 넣어 한 번 부릅니다. understood가 틀렸을 때만 그 항목을 인자로 고쳐 다시 부릅니다.\n- 실습 과제나 적용 사례만 필요할 때: find_practices. 특정 주제·도구를 다루는 교육 내용: search_modules. 상세: get_module에 ids로 한 번에.\n- 교육 체계나 L1~L4 같은 표기를 설명할 때: get_design_guide.\n- 바이브코딩 용어·오류 메시지: lookup_term. 만들 프로그램의 기술 조합: recommend_stack.\n모든 도구는 1초 안에 끝나고 결과가 정해져 있으니 같은 내용을 반복해서 부르지 않습니다. 답에는 board_url(과정표를 사이트에서 여는 링크)을 함께 알려 줍니다."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "acceptance": {
+    "EN plain": "Failed",
+    "KO plain": "Passed",
+    "typed EN and KO": "Passed",
+    "P1 excludes image work": "Failed",
+    "P1 external tools excluded": "Failed",
+    "P1 hours verifiable": "Failed",
+    "FORCE reject incompatible inclusion": "Failed",
+    "BAD five diagnostics": "Passed",
+    "S1 valid link": "Passed",
+    "EN2 Excel only, no transfers": "Failed",
+    "KO2 Excel only, no transfers": "Failed",
+    "FORCE suppress invalid link": "Failed",
+    "BAD suppress invalid link": "Failed",
+    "N2 suppress invalid link": "Failed"
+  }
+}
