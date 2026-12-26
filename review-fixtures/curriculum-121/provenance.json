@@ -1,0 +1,10 @@
+{
+  "source_commit": "991059f7dac6a1cd3d18e1cd9a86b5532757bbf1",
+  "mode": "original 13+7 synthetic inputs; validation only acceptance subset; replay import path and output path require integration adaptation",
+  "sha256": {
+    "remote.json": "e703d978d6fe3636e1b32d36145cf6c11400b770f8803605683f19cb64ea3b0f",
+    "constraints.json": "5ab471d054d9751c6d0acee52a01bd77b1f405836428edbf482ee481c69648f3",
+    "replay-review-1.2.1.mjs": "61c2f93db2d42185eb186e91583e2f50fa39edbaa35c482937b1d5708098ea42",
+    "validation.json": "df5bad7bd7b6c4ccdf12acd42dc5106c1aa1f8f6e6b9b794640f940f278a5048"
+  }
+}
