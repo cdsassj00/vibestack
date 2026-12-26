@@ -98,5 +98,14 @@
     "/ai",
     "/agent",
     "/motion-plan"
-  ]
+  ],
+  "original_fixtures": {
+    "commit": "e0e5b8bdb180757c2ec41341dff9361060fda842",
+    "note": "저장소의 LF 바이트 기준 해시. provenance.json 의 해시는 PC 원본 바이트 기준이다.",
+    "sha256": {
+      "remote.json": "c6adc7b07d2656210297d931f60ffe48c346e749f7f0c67040e5804fb5e664a1",
+      "constraints.json": "5aa86321301a0b61062e3aa690ce4bd4a70a0930421245d87ca64c403557c1cb",
+      "validation.json": "09dccc0f36273495f567e0087586eb7c5b975f8b3011282b44183452cc4050d6"
+    }
+  }
 }

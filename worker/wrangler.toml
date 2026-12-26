@@ -12,7 +12,6 @@ compatibility_date = "2026-09-01"
 [assets]
 directory = "./public"
 html_handling = "none"
-not_found_handling = "none"
 
 [vars]
 SITE_URL = "https://ag-firebase-board-2026.web.app"

@@ -73,6 +73,12 @@ for (const [path, want] of Object.entries(manifest.submitted_urls)) await test(`
   assert.equal(b.length, want.bytes); assert.equal(sha(b), want.sha256);
   for (const [k, v] of Object.entries(want.headers)) k === 'x-robots-tag' ? assert.match(r.headers.get(k) || '', /^noindex/, k) : assert.equal(r.headers.get(k), v, k); // 미리보기 주소는 Cloudflare 가 noindex 로 바꾼다
 });
+if (!live) await test('원본 20개 입력(13+7)이 바뀌지 않았다', () => {
+  const dir = 'tests/fixtures/curriculum-121/original/';
+  for (const [f, h] of Object.entries(manifest.original_fixtures.sha256)) assert.equal(sha(read(dir + f)), h, f);
+  const count = (f) => JSON.parse(read(dir + f)).cases.length;
+  assert.deepEqual([count('remote.json'), count('constraints.json')], [13, 7]);
+});
 if (!live) await test('정적 파일 헤더 설정', () => assert.equal(sha(read('worker/public/_headers')), manifest.headers_file_sha256));
 await test('도메인 소유 확인 경로', async () => {
   const p = manifest.domain_challenge.path;
