@@ -15,6 +15,7 @@
   // path가 있는 항목은 VibeStack 안의 주소, url은 다른 사이트 주소
   var ITEMS = [
     { id: 'stack', path: '/', ko: ['바이브코딩 스택', '스택 추천'], en: ['Vibe Coding Stack', 'Stack'] },
+    { id: 'stack2', path: '/stack2/', ko: ['스택추천2', '스택추천2'], en: ['Stack Recommend 2', 'Stack 2'] },
     { id: 'vibe', path: '/vibecoding/', ko: ['AI 바이브코딩 과정', '바이브 과정'], en: ['AI Vibe Coding Course', 'Vibe Course'] },
     { id: 'work', path: '/curriculum/', ko: ['AI 업무활용 과정', '업무 AI 과정'], en: ['AI at Work Course', 'Work AI'] },
     { id: 'lecture', url: 'https://ai-lecture-iota.vercel.app/', ko: ['강의안 지도', '강의안'], en: ['Lecture Map', 'Lectures'] },
