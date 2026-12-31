@@ -3,29 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>스택추천2 · 문제에 맞는 기술 조합 - VibeStack</title>
-  <meta name="description" content="업무 문제를 AX Problem–Solution Loop로 분해하고 단계마다 AI 기능을 매칭한 뒤, 바이브코딩 기술 조합·만드는 방식·시작 프롬프트를 추천합니다.">
+  <title>스택추천2 · 업무 해체 사례와 바이브코딩 스무고개 - VibeStack</title>
+  <meta name="description" content="공공·민간 업무 불편 사례로 AX Problem–Solution Loop 분해를 익히고, 스무고개로 기술 조합·시작 프롬프트를 받습니다.">
   <meta name="theme-color" content="#000000">
   <script>try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ko')localStorage.setItem('app_lang',q);if(localStorage.getItem('app_lang')==='en')document.documentElement.lang='en'}catch(e){}</script>
   <script>try{var t=localStorage.getItem('app_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="/style.css?v=5.1.0">
-  <link rel="stylesheet" href="/stack2/stack2.css?v=1">
+  <link rel="stylesheet" href="/stack2/stack2.css?v=2">
   <!-- og:start -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VibeStack">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="스택추천2 · 문제에 맞는 기술 조합 - VibeStack">
-  <meta property="og:description" content="업무 문제를 AX Problem–Solution Loop로 분해하고 단계마다 AI 기능을 매칭한 뒤 기술 조합을 추천합니다.">
+  <meta property="og:title" content="스택추천2 · 업무 해체 사례와 바이브코딩 스무고개 - VibeStack">
+  <meta property="og:description" content="업무 불편 사례로 문제 분해를 익히고, 스무고개로 기술 조합과 시작 프롬프트를 받습니다.">
   <meta property="og:url" content="https://ag-firebase-board-2026.web.app/stack2/">
   <meta property="og:image" content="https://ag-firebase-board-2026.web.app/og/home.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="스택추천2">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="스택추천2 · 문제에 맞는 기술 조합 - VibeStack">
-  <meta name="twitter:description" content="업무 문제를 AX Problem–Solution Loop로 분해하고 단계마다 AI 기능을 매칭한 뒤 기술 조합을 추천합니다.">
+  <meta name="twitter:title" content="스택추천2 · 업무 해체 사례와 바이브코딩 스무고개 - VibeStack">
+  <meta name="twitter:description" content="업무 불편 사례로 문제 분해를 익히고, 스무고개로 기술 조합과 시작 프롬프트를 받습니다.">
   <meta name="twitter:image" content="https://ag-firebase-board-2026.web.app/og/home.jpg">
   <!-- og:end -->
 </head>
@@ -42,10 +42,8 @@
         <span class="brand-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
         <span class="brand-title">VibeStack</span>
       </a>
-
       <nav class="site-switch" aria-label="서비스 선택" data-site-nav="stack2"></nav>
       <script src="/shared/site-nav.js?v=4" defer></script>
-
       <div class="header-actions">
         <a class="btn btn-ghost btn-sm" href="/#wizard">기존 스택 진단</a>
         <button id="themeToggleBtn" class="btn btn-icon btn-secondary" title="테마 변경" aria-label="테마 변경"></button>
@@ -58,106 +56,110 @@
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-content">
         <p class="overline-label">Stack Finder 2 · AX Problem–Solution Loop</p>
-        <h1 class="hero-title">스택추천2<br><span class="hero-title-accent">문제에 맞는 기술 조합</span></h1>
+        <h1 class="hero-title">스택추천2<br><span class="hero-title-accent">사례로 배우고, 스무고개로 만들기</span></h1>
         <p class="hero-sub">
-          업무 문제나 상황을 말하면 AX Problem–Solution Loop의 활동으로 나누고,
-          단계마다 요약·추출·인식·분류·탐색·생성(또는 규칙만으로 충분)을 짚은 뒤
-          기존 Stack Finder와 같은 구조 단계·만드는 방식·기술 조합을 추천합니다.
+          위에서는 공공·민간 업무 불편을 AX Problem–Solution Loop로 분해한 사례를 봅니다.
+          아래에서는 머릿속 문제를 두고 Stack Finder처럼 하나씩 답하면, AI 기능 조합과 바이브코딩 기술 가이드·시작 프롬프트가 나옵니다.
+          두 부분은 서로 연결되지 않습니다. 사례를 그대로 구현할 필요는 없습니다.
         </p>
-        <nav class="s2-flow" aria-label="진행 단계">
-          <div class="s2-flow-step is-on" data-s2-phase="1"><span>1</span>문제 입력</div>
-          <div class="s2-flow-step" data-s2-phase="2"><span>2</span>해체·기능 매칭</div>
-          <div class="s2-flow-step" data-s2-phase="3"><span>3</span>스택 추천</div>
-          <div class="s2-flow-step" data-s2-phase="4"><span>4</span>AI와 토론</div>
-        </nav>
+        <div class="s2-intro-grid">
+          <div class="s2-intro-card">
+            <span class="k">Part A</span>
+            <span class="t">업무 해체 사례집</span>
+            <p class="d">불편 → 루프 여섯 활동 → 단계별 AI 기능(또는 규칙만). 문제 발견 방법을 익힙니다.</p>
+            <a href="#partA">사례 보기 ›</a>
+          </div>
+          <div class="s2-intro-card">
+            <span class="k">Part B</span>
+            <span class="t">스무고개 바이브코딩 가이드</span>
+            <p class="d">로컬인지, 공개 가능한지, 누가 쓰는지 등을 물으며 기술 조합과 프롬프트를 만듭니다.</p>
+            <a href="#partB">질문 시작 ›</a>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 1. 입력 -->
-    <section class="section s2-panel is-show" data-panel="1" id="s2InputPanel">
+    <!-- Part A -->
+    <section class="section s2-section" id="partA">
+      <div class="container">
+        <div class="section-head section-head-center">
+          <p class="overline-label">Part A · 업무 해체 사례집</p>
+          <h2 class="h-judge">이런 불편을 어떻게 쪼갭니까</h2>
+          <p class="section-desc">다섯 사례는 정적 교재입니다. 카드를 눌러 루프와 기능 태그를 봅니다. 아래 스무고개와는 이어지지 않습니다.</p>
+        </div>
+        <div class="s2-case-tabs" id="s2CaseTabs" role="tablist" aria-label="업무 불편 사례"></div>
+        <div class="s2-case-panel" id="s2CasePanel"></div>
+        <p class="s2-bridge"><b>다음</b> — 사례로 분해 감각을 익혔다면, 자기 문제를 머릿속에 두고 Part B 스무고개로 기술 구현 조건을 고릅니다.</p>
+      </div>
+    </section>
+
+    <!-- Part B -->
+    <section class="section s2-section" id="partB">
       <div class="container container-narrow">
         <div class="section-head section-head-center">
-          <p class="overline-label">01 · 문제 발견</p>
-          <h2 class="h-judge">업무 맥락을 들려 주세요</h2>
-          <p class="section-desc">불편한 일, 반복되는 문의, 해보고 싶었던 일을 글로 적거나 말로 남겨 주세요. 녹음 전사문을 붙여 넣어도 됩니다.</p>
+          <p class="overline-label">Part B · 스무고개</p>
+          <h2 class="h-judge">문제를 머릿속에 넣고 답합니다</h2>
+          <p class="section-desc">기존 Stack Finder와 같은 질문 카드입니다. 조건에 따라 일부 질문은 건너뜁니다. 끝나면 기능 조합·구조 단계·기술 스택·프롬프트가 나옵니다.</p>
         </div>
 
-        <div class="wizard-card">
-          <p class="s2-note">기존 <a href="/#wizard">Stack Finder</a>는 만들 조건 7~8개에 답하는 방식입니다. 스택추천2는 <b>문제에서 출발</b>해 같은 기술 조합 규칙을 씁니다.</p>
-          <p class="s2-note s2-sample" id="s2SampleBadge" hidden><b>예시</b> — 한수원 교육담당자 데모 시나리오가 입력창에 채워져 있습니다. 데모용이니 실제 기관 기밀은 넣지 마세요.</p>
-          <label class="diag-note-label" for="s2Input">문제·상황</label>
-          <textarea class="s2-textarea" id="s2Input" placeholder="예: 교육 일정·공문·서류 문의가 전화와 메일로 쏟아지고, 답하려면 공지와 과거 메일을 매번 찾아봅니다…"></textarea>
-          <p class="s2-voice-status" id="s2VoiceStatus">Chrome 등에서는 음성 입력을 쓸 수 있습니다.</p>
-          <p class="wizard-desc" id="s2InputHint" style="min-height:1.2em"></p>
-          <div class="s2-input-actions">
-            <button type="button" class="btn btn-secondary" id="s2SampleBtn">한수원 교육담당자 예시 불러오기</button>
-            <button type="button" class="btn btn-secondary" id="s2VoiceBtn" aria-pressed="false">음성으로 말하기</button>
-            <button type="button" class="btn btn-primary btn-lg" id="s2StartBtn">루프로 분해하기</button>
+        <div class="wizard-card" id="questionBox">
+          <label class="diag-note-label" for="s2ProblemNote">하려는 일 한 줄 (선택 · 최종 프롬프트에만 들어감)</label>
+          <input class="s2-note-input" id="s2ProblemNote" type="text" maxlength="200" placeholder="예: 부서 정산 엑셀을 합치고 이상 행만 표시하는 도구">
+
+          <div class="wizard-progress-bar-container">
+            <div class="wizard-progress-fill" id="progressFill" style="width: 8%;"></div>
+          </div>
+          <div class="wizard-top-row">
+            <span class="wizard-step-badge" id="stepIndicator">1 / 13</span>
+            <div class="wizard-top-actions">
+              <button id="prevStepBtn" class="btn btn-ghost btn-sm" type="button">이전</button>
+              <button id="resetTreeBtn" class="btn btn-ghost btn-sm" type="button">처음부터</button>
+            </div>
+          </div>
+          <h3 class="wizard-question" id="decisionQuestion">질문을 불러오는 중</h3>
+          <p class="wizard-desc" id="decisionDesc"></p>
+          <div class="wizard-options-grid" id="decisionOptionsGrid"></div>
+          <div class="wizard-footer">
+            <span class="wizard-footer-label">선택한 조건</span>
+            <div class="tree-history" id="treeHistory"></div>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- 2. 해체·매칭 -->
-    <section class="section s2-panel" data-panel="2" id="s2MatchPanel">
-      <div class="container">
-        <div class="section-head section-head-center">
-          <p class="overline-label">02 · 업무 해체 × 교차 탐색</p>
-          <h2 class="h-judge">단계와 AI 기능을 맞춥니다</h2>
-          <p class="section-desc">루프의 여섯 활동에 올려 두고, 단계마다 기능을 고르거나 고칩니다. 규칙만으로 충분한 단계도 표시하세요.</p>
-        </div>
-
-        <div id="s2HeuristicNote"></div>
-        <div class="s2-loop-rail" id="s2LoopRail" aria-label="AX Problem–Solution Loop 활동"></div>
-        <div id="s2Redefine"></div>
-        <div class="s2-steps" id="s2Steps"></div>
-
-        <div class="s2-foot-actions">
-          <button type="button" class="btn btn-ghost" id="s2Back1">입력으로</button>
-          <button type="button" class="btn btn-primary btn-lg" id="s2ToRecommend">기술 조합 추천</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 스택 추천 -->
-    <section class="section s2-panel" data-panel="3" id="s2ResultPanel">
-      <div class="container">
-        <div class="section-head section-head-center">
-          <p class="overline-label">03 · 최소 구현을 위한 스택</p>
-          <h2 class="h-judge">기술 조합 추천</h2>
-          <p class="section-desc">추정한 조건으로 기존 진단 규칙(<code>diagnosis.js</code>)을 돌린 결과입니다. 구조 단계·만드는 방식 용어는 Stack Finder와 같습니다.</p>
-        </div>
-
-        <div class="combo-deck-container">
+      <div class="container" style="margin-top:28px">
+        <div class="combo-deck-container" id="comboDeckBox" style="display:none">
           <div class="deck-header">
             <span class="deck-badge">진단 결과</span>
-            <h3 class="deck-title" id="s2ComboTitle">진단 결과</h3>
-            <p class="deck-desc" id="s2ComboDesc"></p>
+            <h3 class="deck-title" id="comboDeckTitle">진단 결과</h3>
+            <p class="deck-desc" id="diagConditions"></p>
           </div>
+
+          <h4 class="diag-h">문제에 맞는 AI 기능 조합</h4>
+          <div class="s2-cap-plan" id="s2CapPlan"></div>
 
           <div class="diag-axes">
             <div class="diag-axis">
               <span class="diag-k">구조 단계</span>
-              <strong class="diag-v" id="s2DiagStage"></strong>
-              <span class="diag-d" id="s2DiagStageDesc"></span>
-              <ol class="diag-steps" id="s2DiagSteps" aria-label="구조 단계"></ol>
+              <strong class="diag-v" id="diagStage"></strong>
+              <span class="diag-d" id="diagStageDesc"></span>
+              <ol class="diag-steps" id="diagSteps" aria-label="구조 단계"></ol>
             </div>
             <div class="diag-axis">
               <span class="diag-k">만드는 방식</span>
-              <strong class="diag-v" id="s2DiagMethod"></strong>
-              <span class="diag-d" id="s2DiagMethodDesc"></span>
-              <div class="diag-note" id="s2DiagMethodNote"></div>
+              <strong class="diag-v" id="diagMethod"></strong>
+              <span class="diag-d" id="diagMethodDesc"></span>
+              <div class="diag-note" id="diagMethodNote"></div>
             </div>
           </div>
 
           <div class="diag-grid">
             <div class="diag-panel">
               <h4 class="diag-h">추천 기술 조합</h4>
-              <dl class="diag-stack" id="s2DiagStack"></dl>
+              <dl class="diag-stack" id="diagStack"></dl>
             </div>
             <div class="diag-panel">
               <h4 class="diag-h">주의할 점</h4>
-              <ul class="diag-list" id="s2DiagWarn"></ul>
+              <ul class="diag-list" id="diagWarn"></ul>
             </div>
           </div>
 
@@ -166,7 +168,7 @@
               <h4 class="diag-h">시작 프롬프트</h4>
               <button class="btn btn-primary btn-sm" type="button" id="s2CopyPrompt">프롬프트 복사</button>
             </div>
-            <pre class="diag-prompt-text" id="s2DiagPrompt"></pre>
+            <pre class="diag-prompt-text" id="diagPrompt"></pre>
           </div>
 
           <div class="diag-panel">
@@ -174,63 +176,53 @@
               <h4 class="diag-h">관련 교육 모듈</h4>
               <a class="btn-link" href="/vibecoding/">AI 바이브코딩 과정 보드 ›</a>
             </div>
-            <div class="diag-mods" id="s2DiagModules"></div>
+            <div class="diag-mods" id="diagModules"></div>
+          </div>
+
+          <div class="deck-footer s2-foot-actions" style="justify-content:center">
+            <button id="restartWizardBtn" class="btn btn-secondary btn-lg" type="button">다른 조건으로 다시</button>
+            <button id="s2ToDiscuss" class="btn btn-primary btn-lg" type="button">AI와 토론하기</button>
           </div>
         </div>
 
-        <div class="s2-foot-actions">
-          <button type="button" class="btn btn-ghost" id="s2Back2">기능 매칭으로</button>
-          <button type="button" class="btn btn-primary btn-lg" id="s2ToDiscuss">AI와 토론하기</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. 토론 -->
-    <section class="section s2-panel" data-panel="4" id="s2DiscussPanel">
-      <div class="container">
-        <div class="section-head section-head-center">
-          <p class="overline-label">04 · 검증을 위한 토론</p>
-          <h2 class="h-judge">AI와 토론하기</h2>
-          <p class="section-desc">ORID(사실·반응·해석·결정)로 문제와 최소 구현을 다듬습니다. 가능하면 Worker 중계로 대화하고, 안 되면 프롬프트를 복사해 외부 AI에서 이어 갑니다.</p>
-        </div>
-
-        <div class="s2-discuss-grid">
-          <div class="diag-panel">
-            <h4 class="diag-h">ORID 진행 틀</h4>
-            <ul class="s2-orid" id="s2Orid"></ul>
-            <div class="diag-prompt-head">
-              <h4 class="diag-h">토론 프롬프트</h4>
-              <button class="btn btn-primary btn-sm" type="button" id="s2CopyDiscuss">토론 프롬프트 복사</button>
+        <div id="s2DiscussWrap" style="display:none;margin-top:28px">
+          <div class="section-head section-head-center">
+            <p class="overline-label">선택 · 검증을 위한 토론</p>
+            <h3 class="h-judge">AI와 토론하기</h3>
+            <p class="section-desc">ORID로 최소 구현을 다듬습니다. Worker 중계가 안 되면 프롬프트를 복사합니다.</p>
+          </div>
+          <div class="s2-discuss-grid">
+            <div class="diag-panel">
+              <h4 class="diag-h">ORID</h4>
+              <ul class="s2-orid" id="s2Orid"></ul>
+              <div class="diag-prompt-head">
+                <h4 class="diag-h">토론 프롬프트</h4>
+                <button class="btn btn-primary btn-sm" type="button" id="s2CopyDiscuss">토론 프롬프트 복사</button>
+              </div>
+              <div class="s2-prompt-box"><pre id="s2DiscussPrompt"></pre></div>
+              <div class="s2-ext-btns">
+                <a class="btn btn-secondary btn-sm" id="s2BtnChatGPT" target="_blank" rel="noopener">ChatGPT</a>
+                <a class="btn btn-secondary btn-sm" id="s2BtnGemini" target="_blank" rel="noopener">Gemini</a>
+                <a class="btn btn-secondary btn-sm" id="s2BtnClaude" target="_blank" rel="noopener">Claude</a>
+              </div>
             </div>
-            <div class="s2-prompt-box"><pre id="s2DiscussPrompt"></pre></div>
-            <div class="s2-ext-btns">
-              <a class="btn btn-secondary btn-sm" id="s2BtnChatGPT" target="_blank" rel="noopener">ChatGPT에서 열기</a>
-              <a class="btn btn-secondary btn-sm" id="s2BtnGemini" target="_blank" rel="noopener">Gemini에서 열기</a>
-              <a class="btn btn-secondary btn-sm" id="s2BtnClaude" target="_blank" rel="noopener">Claude에서 열기</a>
+            <div class="diag-panel">
+              <h4 class="diag-h">실시간 토론 <span class="s2-mode-tag">/agent</span></h4>
+              <p class="diag-d" style="margin-bottom:12px">키는 브라우저에 두지 않습니다.</p>
+              <div class="s2-chat">
+                <div class="s2-chat-log" id="s2ChatLog" aria-live="polite"></div>
+                <form class="s2-chat-form" id="s2ChatForm">
+                  <input id="s2ChatInput" type="text" maxlength="2000" placeholder="예: 규칙으로 둘 구간을 먼저 고를까요?" autocomplete="off">
+                  <button class="btn btn-primary" type="submit" id="s2ChatSend">보내기</button>
+                </form>
+              </div>
             </div>
           </div>
-
-          <div class="diag-panel">
-            <h4 class="diag-h">실시간 토론 <span class="s2-mode-tag">/agent</span></h4>
-            <p class="diag-d" style="margin-bottom:12px">키는 브라우저에 두지 않습니다. Cloudflare Worker가 OpenRouter를 중계합니다.</p>
-            <div class="s2-chat">
-              <div class="s2-chat-log" id="s2ChatLog" aria-live="polite"></div>
-              <form class="s2-chat-form" id="s2ChatForm">
-                <input id="s2ChatInput" type="text" maxlength="2000" placeholder="예: 공문 문의와 취소 기록을 먼저 연결할까요?" autocomplete="off">
-                <button class="btn btn-primary" type="submit" id="s2ChatSend">보내기</button>
-              </form>
-            </div>
-          </div>
-        </div>
-
-        <div class="s2-foot-actions">
-          <button type="button" class="btn btn-ghost" id="s2Back3">스택 추천으로</button>
-          <button type="button" class="btn btn-primary" id="s2Restart">처음부터</button>
         </div>
       </div>
     </section>
   </main>
 
-  <script type="module" src="/stack2/stack2.js?v=1"></script>
+  <script type="module" src="/stack2/stack2.js?v=2"></script>
 </body>
 </html>
